@@ -15,9 +15,12 @@
 
 ## What counts
 
+* Deploy the updated Apps Script version to the existing web app before publishing the frontend. The new checkout initializes its tracking columns and Pending WhatsApp tab on the first request. Earlier storefront versions can still submit orders during rollout.
 * The website uses the deployed Google web app by default. VITE_ORDER_WEB_APP_URL overrides it. Earlier orders are not imported.
 * Only a customer clicking Yes submits a record. Missing confirmations will not be counted. This cannot verify WhatsApp delivery. The public write endpoint can receive false submissions, so match the ID, products and amount against WhatsApp. Do not automatically fulfil orders.
-* Names, phones and addresses stay out of the sheet. The store uses a random browser identifier for approximate repeat counts. Multiple browsers or shared devices can skew the number. Mention this in your privacy notice.
+* The discount applies once per mobile number and only when the merchandise subtotal exceeds ₹300. The web app verifies eligibility and computes the price before WhatsApp opens. An open checkout holds eligibility for that order for 24 hours. An order recorded after the customer taps Yes makes that number ineligible for future orders, even if they ordered without a discount.
+* The web app receives the normalized mobile number and stores a keyed identifier in the private sheet. Raw mobile numbers, names and addresses are omitted from spreadsheet entries. Keep the generated `mobileKeySecret` script property intact to retain eligibility history. Orders placed before this feature have no mobile identifier.
+* The Orders sheet records the final merchandise total and discount separately. The Dashboard and daily sales report use the post-discount total.
 * Submitted means self-reported. Confirmed and Delivered contribute to sales once per order. Cancelled contributes zero. Use the dropdown in column F. Keep order IDs intact for duplicate protection.
 * The report runs between 8 and 9 AM India time for yesterday's submissions at their current status. The dashboard updates when later status changes are made. Google account quotas apply.
 * The web app URL is public. Never put a password, Google credential or private key in a VITE variable. This is for modest traffic. Monitor quotas and consider a rate-limited backend if you see spam.

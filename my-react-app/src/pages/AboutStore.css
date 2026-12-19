@@ -1,0 +1,58 @@
+.aboutPage{overflow:clip}
+.aboutHero,.aboutPeople,.aboutPromise,.aboutBenefits{padding:clamp(38px,6vw,92px) max(6%,calc((100% - 1320px)/2))}
+.aboutHero{min-height:min(620px,77svh);display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:4%;align-items:center;text-align:left;background:radial-gradient(ellipse at 75% 48%,#472817,#180f0b 62%);isolation:isolate}
+.aboutEyebrow{margin:0;color:#f5a262;font-size:13px;font-weight:700;letter-spacing:.13em;text-transform:uppercase}
+.aboutHero h1{font-size:clamp(44px,6.6vw,102px);margin:16px 0 22px}
+.aboutHero .aboutTamil{font-family:"Noto Sans Tamil","Nirmala UI",Latha,sans-serif;font-size:clamp(18px,2.15vw,30px);font-weight:600;line-height:1.6;color:#ffd7b5;max-width:none;margin:0 0 7px}
+.aboutTranslation{color:var(--muted);font-size:clamp(16px,1.6vw,21px);margin:0}
+.spiceArtwork{display:grid;place-items:center;position:relative;isolation:isolate;width:100%;height:100%;min-height:0;overflow:clip}
+.spiceArtwork::before{content:"";position:absolute;z-index:-1;width:72%;max-width:360px;aspect-ratio:1;border:1px solid #ffd6ae60;border-radius:50%;background:radial-gradient(circle,#f8d2a32e,transparent 70%);box-shadow:0 0 0 12px #f8d2a319}
+.spiceArtwork .spiceArtLogo{width:min(63%,310px);position:relative;z-index:1;display:grid;place-items:center}
+.spiceArtLogo img{display:block;width:100%;height:auto;filter:drop-shadow(0 14px 20px #21110ba0)}
+.spiceArtwork .spiceArt{position:absolute;width:61%;height:auto;object-fit:contain;filter:drop-shadow(0 9px 12px #1c0e0770);pointer-events:none}
+.spiceArtFirst{top:-4%;right:-6%;--spice-tilt:-24deg;transform:rotate(var(--spice-tilt))}
+.spiceArtSecond{bottom:-8%;left:-9%;--spice-tilt:151deg;transform:rotate(var(--spice-tilt))}
+.aboutHero .spiceArtwork{aspect-ratio:1;max-height:500px;min-height:280px}
+.aboutHero .spiceArtLogo{width:min(69%,310px);aspect-ratio:5/4;border:1px solid #fff2e1;border-radius:50%;background:radial-gradient(ellipse at 45% 40%,#fff8eb,#ebd4b9);box-shadow:0 12px 34px #190c07a6}
+.aboutHero .spiceArtLogo img{width:109%;max-width:none;filter:none}
+.aboutPeople{text-align:left;background:#211612}
+.aboutPage h2{font-size:clamp(34px,4.3vw,64px);line-height:1.05;margin:0 0 clamp(20px,4vw,48px)}
+.aboutProfile{display:grid;grid-template-columns:minmax(0,.93fr) minmax(0,1.07fr);gap:clamp(20px,5vw,72px);align-items:center;padding:0;background:none;border:0;box-shadow:none}
+.aboutProfile+.aboutProfile{margin-top:clamp(26px,5vw,64px)}
+.aboutProfileReverse{grid-template-columns:minmax(0,1.07fr) minmax(0,.93fr)}
+.aboutProfileReverse .aboutPortrait{grid-column:2;grid-row:1}
+.aboutProfileReverse .aboutProfileCopy{grid-column:1;grid-row:1}
+.aboutPortrait{display:grid;place-items:center;position:relative;aspect-ratio:5/4;margin:0;border-radius:20px;overflow:clip;background:#6f3d26}
+.aboutPortrait img{display:block;width:100%;height:100%;min-height:0;object-fit:cover}
+.aboutProfile:hover .aboutPortrait img{transform:none}
+.aboutOwner img{object-position:center 37%}
+.aboutVijay{background:radial-gradient(ellipse at 55% 35%,#ad744f,#593321 75%)}
+.aboutVijay img{object-fit:contain;object-position:center bottom}
+.aboutPortrait figcaption{position:absolute;left:14px;bottom:14px;padding:5px 9px;color:#fff7eb;background:#291911d9;border-radius:8px;font-size:12px}
+.aboutProfileCopy h3{font-size:clamp(32px,4vw,58px);margin:7px 0 12px;line-height:1.06}
+.aboutProfileCopy p:not(.aboutEyebrow),.aboutPromise p,.aboutBenefits p{max-width:58ch;margin:10px 0;color:var(--muted);font-size:clamp(16px,1.65vw,20px);line-height:1.6}
+.aboutPromise{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);align-items:center;gap:6%;text-align:left;background:#3a2318}
+.aboutPromise h2{margin-bottom:16px}
+.aboutPromise ul{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.aboutPromise li{display:flex;align-items:center;gap:11px;padding:11px 14px;border:1px solid #ffd6ae3d;border-radius:10px;font-weight:600}
+.aboutPromise svg{width:20px;height:20px;color:#ffa66b;flex:none}
+.aboutBenefits h2{max-width:22ch;margin-inline:auto}
+.aboutBenefitsGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:26px;text-align:left}
+.aboutBenefitsGrid>div{padding:clamp(19px,3vw,36px);border:1px solid var(--border);border-radius:18px;background:var(--panel)}
+.aboutBenefitsGrid h3{font-size:clamp(25px,3vw,38px);margin:0}
+@media(prefers-reduced-motion:no-preference){
+ .spiceArtwork .spiceArt{animation:spiceFloat 5.8s ease-in-out 2}
+ .spiceArtwork .spiceArtSecond{animation-delay:-2.5s}
+ .aboutReveal:not(.aboutEntered):not(:focus-within){opacity:0}
+ .aboutEntered{--shop-offset:-100vw;animation:shopRowIn 1.55s cubic-bezier(.36,.03,.24,1) both}
+ .aboutEntered.aboutFromRight{--shop-offset:100vw}
+ @keyframes spiceFloat{50%{transform:translateY(-10px) rotate(calc(var(--spice-tilt) + 8deg))}}
+}
+@media(max-width:760px){
+ .aboutHero,.aboutProfile,.aboutProfileReverse,.aboutPromise,.aboutBenefitsGrid{grid-template-columns:1fr}
+ .aboutHero{min-height:auto;gap:10px}
+ .aboutHero .spiceArtwork{width:min(100%,390px);margin-inline:auto;min-height:0}
+ .aboutProfileReverse .aboutPortrait,.aboutProfileReverse .aboutProfileCopy{grid-column:auto;grid-row:auto}
+ .aboutPortrait{aspect-ratio:5/4}
+ .aboutPromise ul{margin-top:16px}
+}

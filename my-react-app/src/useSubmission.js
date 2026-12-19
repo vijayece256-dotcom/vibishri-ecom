@@ -1,10 +1,36 @@
 import {useEffect,useRef,useState} from 'react'
 
-const endpoint=import.meta.env.VITE_ORDER_WEB_APP_URL?.trim() || 'https://script.google.com/macros/s/AKfycbwoSNfgE3UB5AubcuEs9zZOG4HHBezD-9BNEb9s3XfnxJLQzW5fjh0uYyNY74Imblan/exec'
+const endpoint=import.meta.env.VITE_ORDER_WEB_APP_URL?.trim() || 'https://script.google.com/macros/s/AKfycbzG_LPlDh8UsILcFHobOPZcGSJTUvGtu8jA8SjkkimNoS94wLYt4v8i0K025UDWKC-4/exec'
 const key='vibi-submission'
+export const FIRST_ORDER_MINIMUM=300
+export const firstOrderDiscount=subtotal=>subtotal/10
+export function normalizeMobile(value){
+ if(!/^[+0-9 ()-]+$/.test(value))return ''
+ return value.replace(/\D/g,'').match(/^(?:91|0)?([6-9]\d{9})$/)?.[1]||''
+}
 function identifier(){
  const bytes=crypto.getRandomValues(new Uint8Array(10))
  return Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('').toUpperCase()
+}
+function visitorId(){
+ let visitor=localStorage.getItem('vibi-visitor')
+ if(!visitor){
+   visitor=identifier()
+   localStorage.setItem('vibi-visitor',visitor)
+ }
+ return visitor
+}
+async function requestOrder(data,signal){
+ const response=await fetch(endpoint,{
+   method:'POST',body:JSON.stringify(data),credentials:'omit',signal
+ })
+ if(!response.ok)throw Error('Order service unavailable')
+ return response.json()
+}
+export async function checkFirstOrderOffer(mobile,id,signal){
+ const result=await requestOrder({action:'offer',id,visitor:visitorId(),mobile},signal)
+ if(typeof result.eligible!=='boolean')throw Error('Offer check unavailable')
+ return result.eligible
 }
 
 export function useSubmission(cart,lines,clear){
@@ -45,8 +71,12 @@ export function useSubmission(cart,lines,clear){
    }
  },[record,signature,stage])
 
- function launch(){
-   const next={id,signature,pending:true}
+ async function prepare(mobile,applyOffer){
+   return requestOrder({action:'prepare',id,visitor:visitorId(),mobile,applyOffer,checkoutItems:items},AbortSignal.timeout(15000))
+ }
+ function launch(prepared,mobile){
+   const next={id,signature,pending:true,prepared:Boolean(prepared),total:prepared?.total}
+   if(!prepared)next.mobile=mobile
    sessionStorage.setItem(key,JSON.stringify(next))
    awaitingReturn.current=true
    setRecord(next)
@@ -68,18 +98,9 @@ export function useSubmission(cart,lines,clear){
    setBusy(true)
    setError('')
    try{
-     if(endpoint){
-       let visitor=localStorage.getItem('vibi-visitor')
-       if(!visitor){
-         visitor=identifier()
-         localStorage.setItem('vibi-visitor',visitor)
-       }
-       const response=await fetch(endpoint,{
-         method:'POST',body:JSON.stringify({id,visitor,items}),
-         credentials:'omit',signal:AbortSignal.timeout(15000)
-       })
-       if(!response.ok||(await response.json()).id!==id)throw Error('Unconfirmed')
-     }
+     const payload=record?.prepared?{action:'confirm'}:{catalogItems:items,mobile:record?.mobile}
+     const result=await requestOrder({...payload,id,visitor:visitorId()},AbortSignal.timeout(15000))
+     if(result.id!==id)throw Error('Unconfirmed')
      sessionStorage.removeItem(key)
      sessionStorage.removeItem('vibi-bag')
      sessionStorage.removeItem('vibi-sizes')
@@ -93,7 +114,7 @@ export function useSubmission(cart,lines,clear){
    }
  }
  function edit(){awaitingReturn.current=false;setStage('')}
- return {tracking:Boolean(endpoint),id,stage,busy,error,launch,confirm,dismiss,edit,pending,reopen:()=>setStage('ask')}
+ return {id,stage,busy,error,prepare,launch,confirm,dismiss,edit,pending,preparedTotal:pending?record.total:undefined,reopen:()=>setStage('ask')}
 }
 
 

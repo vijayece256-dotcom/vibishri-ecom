@@ -1,55 +1,57 @@
 import {flushSync} from 'react-dom'
-import {useState,useEffect,useRef} from 'react'
-import {ShoppingBag, ArrowRight,ArrowLeft, Leaf, Menu,X, Plus,Minus, CookingPot, Wheat, Droplet, Amphora, Flame, Sprout, Heart, RotateCcw, Phone, MapPin, Mail, ArrowUpRight} from 'lucide-react'
+import {useState,useEffect,useRef,useSyncExternalStore} from 'react'
+import {ShoppingBag, ArrowRight,ArrowLeft, Leaf, Menu,X, Plus,Minus, Trash2, CookingPot, Wheat, Amphora, Flame, Sprout, Heart, RotateCcw, Phone, MapPin, Mail, ArrowUpRight} from 'lucide-react'
 import {FontAwesomeIcon} from '@fortawesome/react-fontawesome'
 import {faWhatsapp} from '@fortawesome/free-brands-svg-icons'
-import {products} from './data/mockProducts'
-import spices from './blogpic/mainblogpic.jpg'
-import curry from './blogpic/pic2.png'
+import {shopCatalog} from './data/shopCatalog'
+import spices from './assets/store/spices.webp'
+import curry from './assets/store/curry.webp'
+import dal from './assets/store/dal.webp'
+import chicken from './assets/store/chicken.webp'
+import logo from './assets/store/logo.webp'
 import './store.css'
-import {useSubmission} from './useSubmission'
+import AboutStore,{SpiceArtwork} from './pages/AboutStore'
+import {checkFirstOrderOffer,FIRST_ORDER_MINIMUM,firstOrderDiscount,normalizeMobile,useSubmission} from './useSubmission'
 
-const photos=['Chilli powder','Chicken 65','Chicken masala','Curry Masala','Garam Masala','Kulambu milagai',null,'Malli']
-const categories=['All','Spices','Oil','Health Mix','Pickles']
-const goods=products.filter(p=>p.availability).map(p=>({...p,group:({10:'Pickles',11:'Health Mix'})[p.id]||'Spices',photo:photos[p.id-1]}))
-goods.push({id:'oil',name:'Cooking Oil',group:'Oil'})
+const categoryIcons={All:Heart,Spices:Flame,'Malt & Mixes':Wheat,Pickles:Amphora}
+const categories=Object.keys(categoryIcons)
+const productImages=import.meta.glob('./assets/store/products/*.webp',{eager:true,query:'?url',import:'default'})
+const shopImage=(name,width=256)=>productImages['./assets/store/products/'+name+'-'+width+'.webp']
+function ShopImage({name,alt='',sizes,loading='lazy',fetchPriority}){
+ const small=shopImage(name)
+ const large=shopImage(name,512)
+ return <img src={small} srcSet={small+' 256w, '+large+' 512w'} sizes={sizes} alt={alt} loading={loading} decoding="async" fetchPriority={fetchPriority}/>
+}
 const isOrder=()=>['/order','/cart'].includes(location.pathname.replace(/\/$/,''))
-const notes={
- 1:'Bring a deep red colour and a touch of heat to gravies and stir-fries.',
- 2:'A punchy spice blend for crisp, South Indian-style Chicken 65.',
- 3:'A warming masala for slow-simmered chicken curry.',
- 4:'An everyday blend for vegetable curries and rich gravies.',
- 5:'Finish a curry or dal with a fragrant pinch of garam masala.',
- 6:'For tangy tamarind kuzhambu and traditional South Indian gravies.',
- 7:'Aromatic spices for layered rice and biryani.',
- 8:'Ground coriander adds a mellow, earthy note to curries.',
- 9:'Golden turmeric for dal, rasam and vegetable dishes.',
- 10:'A tangy accompaniment to curd rice and parathas.',
- 11:'A pantry staple for a warm bowl of breakfast porridge.',
- 13:'Sesame powder to enjoy with hot rice or idli.',
- 15:'A drumstick rice mix for a quick lunch.',
- oil:'Choose a half-litre or one-litre bottle in View order.'
-}
-const gramPrices={50:45,150:119,250:249,500:499}
-const oilPrices={500:190,1000:399}
 function pricedPack(p,selected){
- const oil=p.id==='oil'
- const prices=oil?oilPrices:gramPrices
- const options=Object.keys(prices).map(Number)
+ const options=Object.keys(p.prices).map(Number)
  const size=options.includes(selected)?selected:options[0]
- const format=oil?n=>n===500?'½ litre (500 ml)':'1 litre':n=>n+' g'
- return {...p,name:packName(p)+' · '+format(size),title:packName(p),size,options,format,price:prices[size]}
+ return {...p,size,options,price:p.prices[size]}
 }
-function packName(p){return p.title||p.name.replace(/ - \d+g$/,'')}
+const formatSize=size=>size===1000?'1 kg':size+' g'
+const packLabel=p=>p.name+' · '+formatSize(p.size)
+const rupees=new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',minimumFractionDigits:0,maximumFractionDigits:2})
+const emptyCustomer={name:'',mobile:'',address:''}
+function shopColumns(){
+ return matchMedia('(max-width: 820px)').matches?2:matchMedia('(max-width: 1080px)').matches?3:4
+}
+function subscribeToShopColumns(listener){
+ const breakpoints=[matchMedia('(max-width: 820px)'),matchMedia('(max-width: 1080px)')]
+ breakpoints.forEach(query=>query.addEventListener('change',listener))
+ return ()=>breakpoints.forEach(query=>query.removeEventListener('change',listener))
+}
 const phone='https://wa.me/919566626399'
-const photo=name=>'/images/products/'+name+'.png'
-import dal from './blogpic/rec2.jpg'
-const trio=goods.filter(p=>[1,5,8].includes(p.id)).map(p=>pricedPack(p))
+const trio=shopCatalog.filter(p=>[1,5,8].includes(p.id)).map(p=>pricedPack(p))
+const showcaseSlides=[[5,4,2],[3,6,1],[8,2,5]].map(ids=>ids.map(id=>shopCatalog.find(p=>p.id===id)))
 const posts=[
- [dal,'A simple dal tempering','Have your cooked dal ready before you start. Warm a spoonful of ghee in a small pan and add cumin seeds. When they sizzle, stir in sliced garlic and let the edges turn pale brown. Take the pan off the heat before adding a pinch of chilli powder. Pour the tempering over the dal immediately and cover for a minute to keep the aroma in.'],
- [spices,'Keeping spices fragrant','Keep a small jar of each everyday spice near your prep area and store the rest in a cool, dark cupboard. Use a dry spoon and close the lid before you start cooking. Steam from a simmering pot can make the powder clump.'],
- [curry,'When to add garam masala','Once your curry has thickened, turn the heat down and stir in a pinch of garam masala. Cover for a minute so the aroma settles into the sauce. Taste with a spoonful of rice before deciding whether to add more.']
+ [dal,'A simple dal tempering','Have your cooked dal ready before you start. Warm a spoonful of ghee in a small pan and add cumin seeds. When they sizzle, stir in sliced garlic and let the edges turn pale brown. Take the pan off the heat before adding a pinch of chilli powder. Pour the tempering over the dal immediately and cover for a minute to keep the aroma in.','Recipes'],
+ [spices,'Keeping spices fragrant','Keep a small jar of each everyday spice near your prep area and store the rest in a cool, dark cupboard. Use a dry spoon and close the lid before you start cooking. Steam from a simmering pot can make the powder clump.','Spice guides'],
+ [curry,'When to add garam masala','Once your curry has thickened, turn the heat down and stir in a pinch of garam masala. Cover for a minute so the aroma settles into the sauce. Taste with a spoonful of rice before deciding whether to add more.','Spice guides'],
+ [chicken,'Chicken 65 with curry leaves','Coat bite-size chicken pieces with Chicken 65 masala and a little lemon juice. Fry in batches until the coating is crisp and the chicken is cooked through. Serve with fried curry leaves, sliced onion and a lemon wedge.','Recipes'],
+ [null,'Three ways to serve idli podi','Mix podi with sesame oil for a dip, toss warm mini idlis with a spoonful for a lunchbox, or scatter a small amount over hot dosa before folding it. Taste as you go so the podi suits the rest of the meal.','Spice guides'],
+ [null,'A breakfast rotation with millet mixes','Start the week with dosa and tomato chutney. Use a paniyaram mix later in the week and stir chopped onions and curry leaves into the batter. Follow the pack directions for mixing and resting, then serve with your usual chutney or sambar.','Breakfast ideas']
 ]
+const noteTopics=[['All notes',CookingPot],['Recipes',Flame],['Spice guides',Leaf],['Breakfast ideas',Wheat]]
 function Mill({done}){
  return <svg aria-hidden="true" className="mill" viewBox="0 0 400 500">
  <defs>
@@ -58,7 +60,7 @@ function Mill({done}){
  </defs>
  <g className="machine">
  <ellipse cx="200" cy="115" rx="101" ry="14" fill="#351b0c" stroke="#faf8f6" strokeWidth="4"/>
- {Array.from({length:39},(_,i)=><g key={i} className="ingredient" style={{animationDelay:i*.041+'s','--start':(i*97%210-105)+'px'}}>
+ {Array.from({length:39},(_,i)=><g key={i} className="ingredient" style={{animationDelay:i*.025+'s','--start':(i*97%210-105)+'px'}}>
  <g transform={'translate('+(135+i*37%130)+' 115) rotate('+i*57+')'}>
  {i%5===0?<><path d="M-20 -3Q-12 13 17 1Q-4 2 -9 -8Q-15 -13 -20 -3" fill="#ff8735" stroke="#ff8735"/><path d="M-16 -7l-7 -7" stroke="#a34117" strokeWidth="4"/></>:<ellipse rx="6" ry="4" fill={['#ff8735','#351b0c','#a34117','#a34117'][i%4]} stroke="#faf8f6"/>}
  </g></g>)}
@@ -72,12 +74,12 @@ function Mill({done}){
  <g className="rotor">{Array.from({length:10},(_,i)=><path key={i} d="M200 217Q173 203 200 181Q190 202 207 213Z" transform={'rotate('+36*i+' 200 217)'} fill="#ff8735"/>)}</g>
  <circle cx="200" cy="217" r="12" fill="url(#hub)"/>
  </g>
- {Array.from({length:110},(_,i)=><circle className="powder" key={i} cx={188+i*7%25} cy="286" r={1+i%3} fill={['#ff8735','#ff8735','#a34117'][i%3]} style={{animationDelay:.86+i*.015+'s'}}/>)}
+ {Array.from({length:110},(_,i)=><circle className="powder" key={i} cx={188+i*7%25} cy="286" r={1+i%3} fill={['#ff8735','#ff8735','#a34117'][i%3]} style={{animationDelay:.54+i*.009+'s'}}/>)}
  <g className="packet">
  <path d="M146 341H254L247 476H153Z" fill="#faf8f6" stroke="#faf8f6" strokeWidth="3"/>
  <rect className="spiceFill" x="154" y="347" width="92" height="128" fill="#a34117"/>
- <image href="/images/logo.png" x="151" y="362" width="98" height="88"/>
- <image className="sealed" href={photo(photos[3])} x="113" y="320" width="174" height="174"/>
+ <image href={logo} x="151" y="362" width="98" height="88"/>
+ <image className="sealed" href={shopImage('curry-masala')} x="113" y="320" width="174" height="174"/>
  </g>
  <rect width="1" height="1" opacity="0" className="finish" onAnimationEnd={done}/>
  </svg>
@@ -85,28 +87,109 @@ function Mill({done}){
 function Showcase({initial}){
  const [slide,set]=useState(0)
  const [playing,play]=useState(()=>initial&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
+ const prioritize=initial||location.hash==='#home'
  return <div className="show">
  {playing&&<Mill done={()=>play(false)}/>}
  <div className="packs" hidden={playing} key={slide}>
- {[[4,3,1],[2,5,0],[7,1,4]][slide].map(i=><img key={i} src={photo(photos[i])} alt={photos[i]}/>)}
+ {showcaseSlides[slide].map((p,i)=><ShopImage key={p.id} name={p.photo} alt={p.name} sizes="(max-width: 820px) min(55vw, 300px), min(27vw, 49svh)" loading={prioritize?'eager':'lazy'} fetchPriority={prioritize&&i===1?'high':undefined}/>)}
  </div>
  <div className="controls">{playing?<button className="replay" onClick={()=>play(false)}>Skip animation</button>:<><button aria-label="Previous spices" onClick={()=>set((slide+2)%3)}><ArrowLeft/></button>
  {[0,1,2].map(i=><span key={i} className={slide===i?'active':''}/>)}
  <button aria-label="Next spices" onClick={()=>set((slide+1)%3)}><ArrowRight/></button><button className="replay" onClick={()=>{set(0);play(true)}}><RotateCcw/> Replay</button></>}</div></div>
 }
 export default function Store(){
+ const aboutPage=location.pathname.replace(/\/$/,'')==='/about-us'
+ const homeHref=aboutPage?'/':'#home'
+ const shopHref=aboutPage?'/#shop':'#shop'
+ const blogHref=aboutPage?'/#blog':'#blog'
  const notesDialog=useRef(null)
+ const offerDialog=useRef(null)
+ const storySection=useRef(null)
+ const offerShown=useRef(false)
  const [note,selectNote]=useState(posts[0])
+ const [noteTopic,setNoteTopic]=useState('All notes')
+ useEffect(()=>{
+   if(aboutPage){
+     document.title='About Us | Vibisri Homemade Spices'
+     return
+   }
+   let timer
+   let storyVisible=false
+   function scheduleOffer(){
+     clearTimeout(timer)
+     if(!storyVisible||offerShown.current)return
+     timer=setTimeout(()=>{
+       if(document.querySelector('dialog[open]'))return
+       offerShown.current=true
+       offerDialog.current.showModal()
+       observer.disconnect()
+       window.removeEventListener('scroll',scheduleOffer)
+     },350)
+   }
+   const observer=new IntersectionObserver(([entry])=>{
+     storyVisible=entry.intersectionRatio>=.25
+     scheduleOffer()
+   },{rootMargin:'-72px 0px 0px',threshold:.25})
+   observer.observe(storySection.current)
+   window.addEventListener('scroll',scheduleOffer,{passive:true})
+   return ()=>{clearTimeout(timer);observer.disconnect();window.removeEventListener('scroll',scheduleOffer)}
+ },[aboutPage])
  const initial=!location.hash&&location.pathname==='/'
- const [group,filter]=useState('All')
+ const [landsOnShop]=useState(()=>location.hash==='#shop'||location.pathname==='/products')
+ const [group,setGroup]=useState(()=>{
+   const category=new URLSearchParams(location.search).get('category')
+   return categories.includes(category)?category:'All'
+ })
+ const [page,setPage]=useState(0)
+ const [playShopEntrance,setPlayShopEntrance]=useState(true)
+ const columns=useSyncExternalStore(subscribeToShopColumns,shopColumns)
+ const shopGrid=useRef(null)
+ const animatedRows=useRef(new Set())
+ useEffect(()=>{
+   if(aboutPage||!playShopEntrance||matchMedia('(prefers-reduced-motion: reduce)').matches)return
+   const observer=new IntersectionObserver(entries=>{
+     for(const entry of entries){
+       if(!entry.isIntersecting)continue
+       const row=entry.target
+       animatedRows.current.add(row.dataset.row)
+       row.classList.add('shopRowEntered')
+       if(row.contains(document.activeElement))row.classList.add('shopRowFocused')
+       observer.unobserve(row)
+     }
+   },{threshold:.35})
+   for(const row of shopGrid.current.children){
+     if(!animatedRows.current.has(row.dataset.row))observer.observe(row)
+   }
+   return ()=>observer.disconnect()
+ },[aboutPage,columns,playShopEntrance])
+ function filter(category){
+   if(category===group)return
+   setPlayShopEntrance(false)
+   setGroup(category)
+   setPage(0)
+ }
  const [menu,toggle]=useState(false)
  const [cart,save]=useState(()=>JSON.parse(sessionStorage.getItem('vibi-bag')||'{}'))
- const [customer,setCustomer]=useState({name:'',mobile:'',address:''})
+ const [orderBarDismissed,setOrderBarDismissed]=useState(()=>sessionStorage.getItem('vibi-order-bar-hidden')==='true')
+ const bagButton=useRef(null)
+ useEffect(()=>{
+   if(orderBarDismissed)sessionStorage.setItem('vibi-order-bar-hidden','true')
+   else sessionStorage.removeItem('vibi-order-bar-hidden')
+ },[orderBarDismissed])
+ const [customer,setCustomer]=useState(emptyCustomer)
+ const [orderError,setOrderError]=useState('')
+ const [preparing,setPreparing]=useState(false)
+ const checkoutLock=useRef(false)
+ const [whatsappLink,setWhatsappLink]=useState('')
  function updateCustomer(e){
    const {name,value}=e.target
-   const digits=value.replace(/[^0-9]/g,'')
-   const valid=name==='mobile'? /^(?:91|0)?[6-9]\d{9}$/.test(digits)&&/^[+0-9 ()-]+$/.test(value):value.trim().length>0
+   const valid=name==='mobile'?Boolean(normalizeMobile(value)):value.trim().length>0
    e.target.setCustomValidity(valid?'':name==='mobile'?'Enter a valid 10-digit Indian mobile number.':'Please fill in this field.')
+   if(name==='mobile'&&normalizeMobile(value)!==normalizeMobile(customer.mobile)){
+     setAppliedOffer('')
+     setEligibility(null)
+     setOrderError('')
+   }
    setCustomer(old=>({...old,[name]:value}))
  }
  const drawer=useRef(null)
@@ -132,13 +215,25 @@ export default function Store(){
  const [sizes,setSizes]=useState(()=>JSON.parse(sessionStorage.getItem('vibi-sizes')||'{}'))
  useEffect(()=>{sessionStorage.setItem('vibi-sizes',JSON.stringify(sizes))},[sizes])
  function pickSize(id,n){setSizes(old=>({...old,[id]:n}))}
- const catalog=goods.map(p=>pricedPack(p,sizes[p.id]))
+ const catalog=shopCatalog.map(p=>pricedPack(p,sizes[p.id]))
+ const filtered=catalog.filter(p=>group==='All'||p.group===group)
+ const pageSize=columns*3
+ const pageCount=Math.ceil(filtered.length/pageSize)
+ const currentPage=Math.min(page,pageCount-1)
+ const visible=filtered.slice(currentPage*pageSize,(currentPage+1)*pageSize)
+ function goToPage(nextPage){
+   setPlayShopEntrance(false)
+   setPage(nextPage)
+   shopGrid.current.focus({preventScroll:true})
+   shopGrid.current.scrollIntoView()
+ }
  const trioSizeChanged=trio.some(p=>cart[p.id]&&pricedPack(p,sizes[p.id]).size!==p.size)
  function addTrio(){
    if(trioSizeChanged){
      openOrder()
      return
    }
+   if(trio.some(p=>!cart[p.id]))setOrderBarDismissed(false)
    save(old=>{
      const next={...old}
      for(const p of trio) next[p.id]=(old[p.id]||0)+1
@@ -146,17 +241,60 @@ export default function Store(){
    })
    openOrder()
  }
- const lines=catalog.filter(p=>cart[p.id]>0)
- const total=lines.reduce((sum,p)=>sum+p.price*cart[p.id],0)
+ const lines=catalog.filter(p=>p.available&&cart[p.id]>0)
+ const subtotal=lines.reduce((sum,p)=>sum+p.price*cart[p.id],0)
  const count=lines.reduce((sum,p)=>sum+cart[p.id],0)
  const submission=useSubmission(cart,lines,()=>{
    save({})
    setSizes({})
-   setCustomer({name:'',mobile:'',address:''})
+   setCustomer(emptyCustomer)
+   setAppliedOffer('')
+   setWhatsappLink('')
  })
+ const mobile=normalizeMobile(customer.mobile)
+ const offerKey=mobile?submission.id+':'+mobile:''
+ const [eligibility,setEligibility]=useState(null)
+ const [appliedOffer,setAppliedOffer]=useState('')
+ const mobileEligibility=offerKey&&eligibility?.key===offerKey?eligibility:null
+ const offerEligible=Boolean(mobileEligibility?.eligible&&subtotal>FIRST_ORDER_MINIMUM)
+ const repeatMobile=mobileEligibility?.eligible===false&&!mobileEligibility.unavailable
+ const discount=offerEligible&&appliedOffer===offerKey?firstOrderDiscount(subtotal):0
+ const total=Math.round((subtotal-discount)*100)/100
+ const amount=rupees.format(total)
+ useEffect(()=>{
+   if(!offerKey)return
+   const controller=new AbortController()
+   const timer=setTimeout(async()=>{
+     try{
+       const eligible=await checkFirstOrderOffer(mobile,submission.id,AbortSignal.any([controller.signal,AbortSignal.timeout(10000)]))
+       if(!controller.signal.aborted)setEligibility({key:offerKey,eligible})
+     }catch{
+       if(!controller.signal.aborted)setEligibility({key:offerKey,eligible:false,unavailable:true})
+     }
+   },350)
+   return ()=>{clearTimeout(timer);controller.abort()}
+ },[offerKey,mobile,submission.id])
+ let offerStatus='Enter your mobile number to check eligibility.'
+ if(!count)offerStatus='Add items to your order to get started.'
+ else if(repeatMobile)offerStatus='This mobile number is already associated with an order.'
+ else if(mobileEligibility?.unavailable)offerStatus='The eligibility check is temporarily unavailable.'
+ else if(mobile&&!mobileEligibility)offerStatus='Checking mobile number…'
+ else if(mobileEligibility?.eligible&&subtotal<=FIRST_ORDER_MINIMUM)offerStatus='Your subtotal must be over ₹'+FIRST_ORDER_MINIMUM+'.'
+ else if(discount)offerStatus='You save '+rupees.format(discount)+'.'
+ else if(offerEligible)offerStatus='Available for this mobile number.'
+ const checkoutOffer=<div className="checkoutOffer" data-ineligible={repeatMobile}>
+   <div>
+     <strong>Flat 10% off your first order</strong>
+     <span>On orders over ₹{FIRST_ORDER_MINIMUM}</span>
+     <span id="checkoutOfferStatus" role="status">{offerStatus}</span>
+   </div>
+   <button type="button" aria-describedby="checkoutOfferStatus" aria-pressed={Boolean(discount)} disabled={!offerEligible} onClick={()=>{setAppliedOffer(discount?'':offerKey);setOrderError('')}}>{discount?'Remove offer':'Apply offer'}</button>
+ </div>
  const message=['Order ID: '+submission.id,'Hello Vibisri Homemade Spices! I would like to order:',
-   ...lines.map(p=>p.name+' × '+cart[p.id]+' — ₹'+p.price*cart[p.id]),
-   'Subtotal: ₹'+total,'',
+   ...lines.map(p=>packLabel(p)+' × '+cart[p.id]+' — ₹'+p.price*cart[p.id]),
+   'Subtotal: '+rupees.format(subtotal),
+   ...(discount?['First order discount (10%): −'+rupees.format(discount)]:[]),
+   'Order total: '+amount,'',
    'Name: '+customer.name.trim(),
    'Mobile: '+customer.mobile.trim(),
    'Delivery address: '+customer.address.trim(),'',
@@ -164,66 +302,123 @@ export default function Store(){
  useEffect(()=>{sessionStorage.setItem('vibi-bag',JSON.stringify(cart))},[cart])
  useEffect(()=>{
  const id=location.hash.slice(1)||({'/products':'shop','/blog':'blog','/recipe':'blog','/blog-page':'blog'})[location.pathname]
- if(id)document.getElementById(id)?.scrollIntoView()
+ if(id)document.getElementById(id)?.scrollIntoView({behavior:'instant'})
  
  },[])
- function change(id,n){if(cart[id]===1&&n===-1)pickSize(id,null);save(old=>({...old,[id]:Math.min(999,Math.max(0,(old[id]||0)+n))}))}
- function quantity(p){return <div className="qty"><button aria-label={'Decrease '+packName(p)} onClick={()=>change(p.id,-1)}><Minus/></button>{cart[p.id]}<button aria-label={'Increase '+packName(p)} onClick={()=>change(p.id,1)}><Plus/></button></div>}
+ function removeProduct(id){
+   pickSize(id,null)
+   save(current=>{
+     const next={...current}
+     delete next[id]
+     return next
+   })
+   if(drawer.current.open)orderBody.current?.focus({preventScroll:true})
+ }
+ function change(id,n){
+   if(cart[id]===1&&n===-1){
+     removeProduct(id)
+     return
+   }
+   if(n>0&&!cart[id])setOrderBarDismissed(false)
+   save(old=>({...old,[id]:Math.min(999,Math.max(0,(old[id]||0)+n))}))
+ }
+ function quantity(p){return <div className="qty"><button aria-label={'Decrease '+p.name} onClick={()=>change(p.id,-1)}><Minus/></button>{cart[p.id]}<button aria-label={'Increase '+p.name} onClick={()=>change(p.id,1)}><Plus/></button></div>}
 
- const amount='₹'+total
- function checkout(e){
+ async function checkout(e){
    e.preventDefault()
-   if(count){
-     flushSync(()=>submission.launch())
-     window.open(phone+'?text='+encodeURIComponent(message),'_blank','noopener,noreferrer')
+   if(!count||!mobile||checkoutLock.current)return
+   checkoutLock.current=true
+   setPreparing(true)
+   setOrderError('')
+   const chat=window.open('about:blank','_blank')
+   if(chat)chat.opener=null
+   try{
+     let prepared
+     try{
+       prepared=await submission.prepare(mobile,Boolean(discount))
+     }catch(error){
+       if(discount)throw error
+     }
+     if(discount&&prepared?.eligible===false){
+       setEligibility({key:offerKey,eligible:false})
+       setAppliedOffer('')
+       setOrderError('This mobile number no longer qualifies. Review the updated total before placing your order.')
+       chat?.close()
+       return
+     }
+     if(prepared?.id!==submission.id||prepared.total!==total||prepared.discount!==discount){
+       if(discount)throw Error('Offer could not be verified')
+       prepared=null
+     }
+     const url=phone+'?text='+encodeURIComponent(message)
+     flushSync(()=>{
+       setWhatsappLink(chat&&!chat.closed?'':url)
+       submission.launch(prepared,mobile)
+     })
+     if(chat&&!chat.closed)chat.location.replace(url)
+   }catch{
+     chat?.close()
+     setOrderError('We couldn’t verify the discount. Try again or remove the offer to order at the regular price.')
+   }finally{
+     checkoutLock.current=false
+     setPreparing(false)
    }
  }
  useEffect(()=>{
    if(submission.stage==='ask'&&!drawer.current.open)drawer.current.showModal()
    if(submission.stage)drawer.current.scrollTop=0
  },[submission.stage])
- const order=<dialog ref={drawer} onCancel={e=>{if(submission.busy)e.preventDefault()}} onClose={()=>{submission.dismiss();setCustomer({name:'',mobile:'',address:''})}} aria-label={submission.stage?'Order confirmation':'Your order'} className={submission.stage?'confirmationPopup':'drawer'} onClick={e=>{if(!submission.busy&&e.target===e.currentTarget)closeOrder()}}>
+ const order=<dialog ref={drawer} onCancel={e=>{if(submission.busy||preparing)e.preventDefault()}} onClose={()=>{submission.dismiss();setCustomer(emptyCustomer);setAppliedOffer('');setEligibility(null);setOrderError('');setWhatsappLink('')}} aria-label={submission.stage?'Order confirmation':'Your order'} className={submission.stage?'confirmationPopup':'drawer'} onClick={e=>{if(!submission.busy&&!preparing&&e.target===e.currentTarget)closeOrder()}}>
  {submission.stage?<div className="sentCheck" key={submission.stage} role="status">
    <span>Vibisri · {submission.id}</span>
    {submission.stage==='done'?<>
-     <h2>{submission.tracking?'Order submitted':'Thank you for sending'}</h2>
+     <h2>Order submitted</h2>
      <p>Please wait for the shop to confirm availability and delivery on WhatsApp.</p>
      <button className="send" onClick={closeOrder}>Continue shopping</button>
    </>:<>
      <h2>Did you send your order?</h2>
-     <p>{count} {count===1?'item':'items'} · {amount}</p>
+     <p>{count} {count===1?'item':'items'} · {rupees.format(submission.preparedTotal??total)}</p>
      <p>Tap Yes only after sending the WhatsApp message. The shop will confirm your order separately.</p>
+     {whatsappLink&&<a className="send" href={whatsappLink} target="_blank" rel="noopener noreferrer">Open WhatsApp <ArrowUpRight/></a>}
      {submission.error&&<p role="alert">{submission.error}</p>}
      <button className="send" disabled={submission.busy} onClick={submission.confirm}>{submission.busy?'Saving…':submission.error?'Retry saving':'Yes, I sent it'}</button>
      <button className="back" disabled={submission.busy} onClick={submission.edit}>{customer.name?'Review or send again':'Review order'}</button>
      <button className="back" disabled={submission.busy} onClick={closeOrder}>Close</button>
    </>}
  </div>:<div className="review">
-   <div className="row"><h1>Your order</h1><button aria-label="Close order" onClick={closeOrder}><X/></button></div>
+   <div className="row"><h1>Your order</h1><button aria-label="Close order" disabled={preparing} onClick={closeOrder}><X/></button></div>
    <div className="orderBody" ref={orderBody} tabIndex={0} aria-label="Order details" role="region">
-   {count?<><p>Review your items, then send your order on WhatsApp to confirm availability and delivery.</p>
+   {count?<fieldset className="orderFields" disabled={preparing}><p>Review your items, then send your order on WhatsApp to confirm availability and delivery.</p>
+   {checkoutOffer}
    {lines.map(p=><div className="orderLine" key={p.id}>
-     <div>{packName(p)}<span>{'₹'+p.price+' each'}</span></div>
+     <div>{p.name}<span>{'₹'+p.price+' each'}</span></div>
      {quantity(p)}<strong>{'₹'+p.price*cart[p.id]}</strong>
-     <div className="packSizes" role="group" aria-label={packName(p)+' pack size'}>
-       {p.options.map(n=><button key={n} aria-pressed={p.size===n} onClick={()=>pickSize(p.id,n)}>{p.format(n)}</button>)}
+     <div className="orderLineOptions">
+       <div className="packSizes" role="group" aria-label={p.name+' pack size'}>
+         {p.options.map(n=><button type="button" key={n} aria-pressed={p.size===n} onClick={()=>pickSize(p.id,n)}>{formatSize(n)}</button>)}
+       </div>
+       <button type="button" className="removeOrderProduct" aria-label={'Remove '+p.name+' from order'} onClick={()=>removeProduct(p.id)}><Trash2 aria-hidden="true"/> Remove</button>
      </div>
    </div>)}
-   <div className="row sum"><span>Total</span>{amount}</div>
    <form className="delivery" id="delivery" onSubmit={checkout}>
      <h2>Delivery details</h2>
      <label>Full name<input name="name" autoComplete="name" required maxLength={80} value={customer.name} onChange={updateCustomer}/></label>
      <label>Mobile number<input type="tel" name="mobile" autoComplete="tel" inputMode="tel" required maxLength={20} placeholder="10-digit mobile number" value={customer.mobile} onChange={updateCustomer}/></label>
      <label>Delivery address<textarea name="address" autoComplete="street-address" required rows={3} maxLength={400} placeholder="House number, street, city and PIN code" value={customer.address} onChange={updateCustomer}/></label>
    </form>
-   <p className="privacy">After tapping Send in WhatsApp, switch back to this tab and tap “Yes, I sent it”. {submission.tracking?'We record order items and a browser ID for shop reports.':''} Delivery details go to WhatsApp only.</p>
+   <div className="orderTotals" aria-live="polite">
+     {discount>0&&<><div className="row"><span>Subtotal</span><span>{rupees.format(subtotal)}</span></div><div className="row discount"><span>First-order discount (10%)</span><span>−{rupees.format(discount)}</span></div></>}
+     <div className="row sum"><span>Order total</span>{amount}</div>
+   </div>
+   <p className="privacy">After sending in WhatsApp, return here and tap “Yes, I sent it”. We check your mobile number for first-order eligibility. Your name and address go to WhatsApp.</p>
    <section className="preview"><h2>WhatsApp message preview</h2>{message}</section>
-   </>:<p>Your order is empty.</p>}
+   </fieldset>:<><p>Your order is empty.</p>{checkoutOffer}</>}
    </div>
    <div className="orderActions">
-   {submission.pending&&<button className="pendingBtn" onClick={submission.reopen}>Already sent on WhatsApp? Confirm here</button>}
-   {count>0&&<button type="submit" form="delivery" className="send"><FontAwesomeIcon icon={faWhatsapp}/> Place order on WhatsApp</button>}
-   <button className="back" onClick={closeOrder}><ArrowLeft/> Continue shopping</button></div>
+   {orderError&&<p className="checkoutError" role="alert">{orderError}</p>}
+   {submission.pending&&<button className="pendingBtn" disabled={preparing} onClick={submission.reopen}>Already sent on WhatsApp? Confirm here</button>}
+   {count>0&&<button type="submit" form="delivery" className="send" disabled={preparing}><FontAwesomeIcon icon={faWhatsapp}/> {preparing?'Preparing order…':'Place order on WhatsApp'}</button>}
+   <button className="back" disabled={preparing} onClick={closeOrder}><ArrowLeft/> Continue shopping</button></div>
  </div>}</dialog>
  function preventWordSelection(event){
    if(event.detail>1 && !event.target.closest('input,textarea,[contenteditable=true],button,a')){
@@ -231,52 +426,78 @@ export default function Store(){
    }
  }
  return <div id="home" onMouseDown={preventWordSelection} className={count?'hasOrder':''}>
- <header><a href="#home"><img src="/images/logo.png" alt="Vibisri"/></a>
- <nav className={menu?'open':''} onClick={()=>toggle(false)}><a href="#home">Home</a><a href="#shop">Shop</a><a href="#story">Our Story</a><a href="#blog">Kitchen Notes</a><a href="#contact">Contact</a></nav>
- <div className="right"><strong>Vibisri <small>Homemade Spices</small></strong><button className="bag" aria-label={'Cart, '+count+' items'} onClick={openOrder}><ShoppingBag/><b>{count}</b></button><button className="menu" aria-label="Menu" onClick={()=>toggle(!menu)}>{menu?<X/>:<Menu/>}</button></div></header>
- <main><div className="hero"><div className="copy">
+ <header><a className="storeLogo" href={homeHref}><img src={logo} alt="Vibisri"/></a>
+ <nav className={menu?'open':''} onClick={()=>toggle(false)}><a href={homeHref}>Home</a><a href={shopHref}>Shop</a><a href="/about-us" aria-current={aboutPage?'page':undefined}>About Us</a><a href={blogHref}>Kitchen Notes</a><a href="#contact">Contact</a></nav>
+ <div className="right"><strong>Vibisri <small>Homemade Spices</small></strong><button className="bag" ref={bagButton} aria-label={'Cart, '+count+' items'} onClick={openOrder}><ShoppingBag/><b>{count}</b></button><button className="menu" aria-label="Menu" onClick={()=>toggle(!menu)}>{menu?<X/>:<Menu/>}</button></div></header>
+ {aboutPage?<AboutStore/>:<main><div className="hero"><div className="copy">
  <label><Sprout/> Vibisri Homemade Spices</label>
  <h1>Authentic taste.<br/><em>Made at home.</em></h1>
- <p>Discover homemade spices, oils, health mixes and pickles that bring the flavours of South India to your kitchen.</p>
+ <p>Discover homemade spices, malt mixes and pickles that bring the flavours of South India to your kitchen.</p>
  <div className="actions"><a className="cta" href="#shop">Shop Now <ArrowRight/></a><a href={phone} target="_blank" rel="noreferrer"><FontAwesomeIcon icon={faWhatsapp}/> Chat on WhatsApp</a></div></div>
  <div className="flecks" aria-hidden="true">{Array.from({length:54},(_,i)=><i key={i} style={{left:(i*37%100)+'%',top:(i*71%100)+'%',animationDelay:-i*.72+'s'}}/>)}</div>
  <Showcase initial={initial}/></div>
- <div className="strip" aria-hidden="true"><div>{Array.from({length:6},(_,i)=><span key={i}>Homemade Spices ✦ Traditional Recipes ✦ Cooking Oils ✦ Health Mix ✦ Homemade Pickles ✦ </span>)}</div></div>
- <section id="shop"><label><Leaf/> Our Collection</label><h2>Shop our favourites</h2>
- <div className="filters">{categories.map((c,i)=>{const Icon=[Heart,Flame,Droplet,Wheat,Amphora][i];return <button key={c} aria-pressed={group===c} onClick={()=>filter(c)}><Icon/>{c}</button>})}</div>
- <div className="grid">{catalog.filter(p=>group==='All'||p.group===group).map(p=>{
- const Icon=({Oil:Droplet,Pickles:Amphora,'Health Mix':Wheat})[p.group]||CookingPot
- return <article key={p.id}><div className="product">{p.photo?<img loading="lazy" alt={p.name} src={photo(p.photo)}/>:<><Icon/>{p.group}</>}</div><h3>{p.name}</h3><p>{notes[p.id]}</p><div className="row"><strong>{'₹'+p.price}</strong>{cart[p.id]?quantity(p):<button className="add" onClick={()=>change(p.id,1)}>Add <Plus/></button>}</div></article>})}</div></section>
+ <div className="strip" aria-hidden="true"><div>{Array.from({length:6},(_,i)=><span key={i}>Homemade Spices ✦ Traditional Recipes ✦ Malt Mixes ✦ Homemade Pickles ✦ </span>)}</div></div>
+ <section id="shop" aria-labelledby="shopTitle"><label><Leaf/> Our Collection</label><h2 id="shopTitle">Shop our favourites</h2>
+ <div className="filters">{categories.map(c=>{const Icon=categoryIcons[c];return <button key={c} aria-pressed={group===c} onClick={()=>filter(c)}><Icon aria-hidden="true"/>{c}</button>})}</div>
+ <div className="shopGrid" data-entrance={playShopEntrance} ref={shopGrid} tabIndex={-1} role="region" aria-label={group+' products'}>
+ {Array.from({length:Math.ceil(visible.length/columns)},(_,row)=><div className="shopRow" key={group+'-'+currentPage+'-'+row} data-row={row} style={{'--shop-columns':columns}}>
+   {visible.slice(row*columns,(row+1)*columns).map(p=>{
+     const Icon=p.group==='Spices'?CookingPot:categoryIcons[p.group]
+     return <article key={p.id}>
+       <div className="product" aria-hidden="true">{p.photo?<ShopImage name={p.photo} sizes="(max-width: 540px) 85px, clamp(99px, 9.2vw, 135px)" loading={landsOnShop&&currentPage===0&&row===0?'eager':'lazy'}/>:<Icon/>}</div>
+       <h3>{packLabel(p)}</h3>
+       {p.note&&<p>{p.note}</p>}
+       <div className="row"><strong>{'₹'+p.price}</strong>{!p.available?<span className="stockStatus">Out of stock</span>:cart[p.id]?quantity(p):<button className="add" aria-label={'Add '+p.name} onClick={()=>change(p.id,1)}>Add <Plus/></button>}</div>
+     </article>
+   })}
+ </div>)}
+ </div>
+ {pageCount>1&&<div className="shopPagination" role="navigation" aria-label="Shop pages">
+   <button disabled={currentPage===0} onClick={()=>goToPage(currentPage-1)}><ArrowLeft aria-hidden="true"/> Previous</button>
+   <span role="status">Page {currentPage+1} of {pageCount}</span>
+   <button disabled={currentPage===pageCount-1} onClick={()=>goToPage(currentPage+1)}>Next <ArrowRight aria-hidden="true"/></button>
+ </div>}
+ </section>
  <section className="feature">
- <div className="trio">{trio.map(p=><img key={p.id} loading="lazy" src={photo(p.photo)} alt={p.name}/>)}</div>
+ <div className="trio">{trio.map(p=><ShopImage key={p.id} name={p.photo} alt={p.name} sizes="(max-width: 820px) 135px, 200px"/>)}</div>
  <div><label>Featured collection</label><h2>Everyday spice trio</h2>
- <p>{trio.map(p=>p.name).join(' · ')}</p>
+ <p>{trio.map(packLabel).join(' · ')}</p>
  <button className="cta" onClick={addTrio}>{trioSizeChanged?'Review pack sizes':'Add all three · ₹'+trio.reduce((sum,p)=>sum+p.price,0)} <Plus/></button></div>
  </section>
- <section id="story"><img src={spices} alt="Ground spices in wooden spoons"/><div><label>Our Story</label><h2>From our kitchen to yours</h2><p>At Vibisri, we make the blends we reach for at home, from the chilli powder in a weekday kuzhambu to the masala in a Sunday chicken curry. Our collection brings those South Indian kitchen staples together in one place.</p><a className="cta" href="#shop">Explore the shop <ArrowRight/></a></div></section>
+ <section id="story" ref={storySection}><img loading="lazy" decoding="async" src={spices} alt="Ground spices in wooden spoons"/><div><label>Our Story</label><h2>From our kitchen to yours</h2><p>At Vibisri, we make the blends we reach for at home, from the chilli powder in a weekday kuzhambu to the masala in a Sunday chicken curry. Our collection brings those South Indian kitchen staples together in one place.</p><a className="cta" href="/about-us">Meet the people behind Vibishri <ArrowRight/></a></div></section>
+ <dialog className="storyOffer" ref={offerDialog} aria-labelledby="storyOfferTitle" onClick={e=>{if(e.target===e.currentTarget)e.currentTarget.close()}}>
+   <button className="closeOffer" aria-label="Close offer" onClick={()=>offerDialog.current.close()} autoFocus><X/></button>
+   <div className="storyOfferCopy">
+     <h2 id="storyOfferTitle">10% off your first order</h2>
+     <p>Spend over ₹{FIRST_ORDER_MINIMUM} and apply the offer in View order using your mobile number.</p>
+     <a className="cta" href="#shop" onClick={()=>offerDialog.current.close()}>Shop now <ArrowRight/></a>
+   </div>
+   <div className="storyOfferPhoto"><SpiceArtwork/></div>
+ </dialog>
  <section id="blog">
- <label>From our kitchen</label><h2>Kitchen Notes</h2>
- <div className="posts">{posts.map(post=><button className="noteCard" key={post[1]} aria-haspopup="dialog" onClick={()=>{
+ <div className="blogHeading"><span className="blogLogo"><img src={logo} alt="Vibisri"/></span><h2>Kitchen Notes</h2></div>
+ <div className="noteTopics" role="group" aria-label="Filter Kitchen Notes">{noteTopics.map(([topic,Icon])=><button key={topic} aria-pressed={noteTopic===topic} onClick={()=>setNoteTopic(topic)}><Icon aria-hidden="true"/>{topic}</button>)}</div>
+ <div className="posts">{posts.filter(post=>noteTopic==='All notes'||noteTopic===post[3]).map(post=><button className="noteCard" key={post[1]} aria-haspopup="dialog" onClick={()=>{
    selectNote(post)
    notesDialog.current.showModal()
    notesDialog.current.scrollTop=0
  }}>
-   <img src={post[0]} alt=""/>
+   {post[0]?<img src={post[0]} alt="" loading="lazy" decoding="async"/>:<div className="noteCardArt" aria-hidden="true">{post[3]==='Breakfast ideas'?<Wheat/>:<Leaf/>}</div>}
    <span>{post[1]}<ArrowUpRight/></span>
  </button>)}</div>
  </section>
  <dialog ref={notesDialog} aria-labelledby="notesTitle" onClick={e=>{if(e.target===e.currentTarget)e.currentTarget.close()}}>
  <div className="noteBody">
    <button aria-label="Close note" onClick={()=>notesDialog.current.close()}><X/></button>
-   <img src={note[0]} alt=""/>
+   {note[0]&&<img src={note[0]} alt="" loading="lazy" decoding="async"/>}
    <h2 id="notesTitle">{note[1]}</h2><p>{note[2]}</p>
- </div></dialog></main>
+ </div></dialog></main>}
  <footer id="contact">
  <div className="footGrid">
- <div><a href="#home"><img src="/images/logo.png" alt="Vibisri"/></a>
+ <div><a href={homeHref}><img src={logo} alt="Vibisri"/></a>
  <h3>Vibisri Homemade Spices</h3>
  <span className="licence">FSSAI Lic. No. 22422140000196</span></div>
- <div><h3>Products</h3>{categories.slice(1).map(c=><a key={c} href="#shop" onClick={()=>filter(c)}>{c}</a>)}</div>
+ <div><h3>Products</h3>{categories.slice(1).map(c=><a key={c} href={aboutPage?'/?category='+encodeURIComponent(c)+'#shop':shopHref} onClick={()=>{if(!aboutPage)filter(c)}}>{c}</a>)}</div>
  <div><h3>Contact us</h3>
  <a href="tel:+919566934011"><Phone/>+91 95669 34011</a>
  <a href={phone}><FontAwesomeIcon icon={faWhatsapp}/>Chat on WhatsApp</a>
@@ -287,9 +508,12 @@ export default function Store(){
  <div className="footBase"><span>© {new Date().getFullYear()} Vibisri Homemade Spices</span></div>
  </footer>
  {order}
- {count>0&&!atFooter&&<aside className="orderBar">
+ {count>0&&!atFooter&&!orderBarDismissed&&<aside className="orderBar">
  <div aria-live="polite"><strong>{amount}</strong><span>{count} {count===1?'item':'items'} · Order via WhatsApp</span></div>
- <button onClick={submission.pending?submission.reopen:openOrder}>{submission.pending?'Confirm order':'View order'}</button>
+ <div className="orderBarActions">
+   <button onClick={submission.pending?submission.reopen:openOrder}>{submission.pending?'Confirm order':'View order'}</button>
+   <button type="button" className="orderBarDismiss" aria-label="Hide order bar" onClick={()=>{setOrderBarDismissed(true);bagButton.current.focus({preventScroll:true})}}><X aria-hidden="true"/></button>
+ </div>
  </aside>}
  </div>
 }
