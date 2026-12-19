@@ -455,3 +455,9 @@ dialog.drawer{overflow:hidden;height:100dvh}
 .sentCheck [role=alert]{color:#ffb492}
 .sentCheck button:disabled{opacity:.6;cursor:wait}
 .review .privacy{font-size:13px}
+dialog.confirmationPopup{inset:0;margin:auto;width:min(440px,92vw);max-height:90dvh;border:1px solid #faf8f628;background:#17110f;box-shadow:0 24px 90px #0009}
+.confirmationPopup .sentCheck{height:auto;text-align:center;padding:28px 22px;animation:unfold .25s ease-out}
+.confirmationPopup p{line-height:1.5;margin:12px auto}
+.confirmationPopup .back{margin:10px auto 0}
+.pendingBtn{display:block;width:100%;margin-bottom:8px;color:#ffae70;font-weight:600}
+@media(max-height:480px){.confirmationPopup .sentCheck{padding:15px}.confirmationPopup h2{font-size:26px}}

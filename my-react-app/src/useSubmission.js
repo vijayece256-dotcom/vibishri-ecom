@@ -16,7 +16,25 @@ export function useSubmission(cart,lines,clear){
  const [error,setError]=useState('')
  const lock=useRef(false)
  const [draft,setDraft]=useState(identifier)
- const id=record?.signature===signature||stage==='done'?record.id:'VBS-'+draft
+ const pending=Boolean(record?.pending && record.signature===signature && stage!=='done')
+ const id=record && (pending||stage==='done')?record.id:'VBS-'+draft
+ const awaitingReturn=useRef(false)
+ useEffect(()=>{
+   function resume(){
+     if(!awaitingReturn.current||document.visibilityState==='hidden')return
+     awaitingReturn.current=false
+     setStage('ask')
+   }
+   window.addEventListener('focus',resume)
+   window.addEventListener('pageshow',resume)
+   document.addEventListener('visibilitychange',resume)
+   return ()=>{
+     window.removeEventListener('focus',resume)
+     window.removeEventListener('pageshow',resume)
+     document.removeEventListener('visibilitychange',resume)
+   }
+ },[])
+
 
  useEffect(()=>{
    if(record&&record.signature!==signature&&stage!=='done'){
@@ -30,11 +48,13 @@ export function useSubmission(cart,lines,clear){
  function launch(){
    const next={id,signature,pending:true}
    sessionStorage.setItem(key,JSON.stringify(next))
+   awaitingReturn.current=true
    setRecord(next)
    setError('')
    setStage('ask')
  }
  function dismiss(){
+   awaitingReturn.current=false
    if(stage==='done'){
      setRecord(null)
      setDraft(identifier())
@@ -43,6 +63,7 @@ export function useSubmission(cart,lines,clear){
  }
  async function confirm(){
    if(lock.current)return
+   awaitingReturn.current=false
    lock.current=true
    setBusy(true)
    setError('')
@@ -71,7 +92,8 @@ export function useSubmission(cart,lines,clear){
      setBusy(false)
    }
  }
- return {tracking:Boolean(endpoint),id,stage,busy,error,launch,confirm,dismiss,edit:()=>setStage('')}
+ function edit(){awaitingReturn.current=false;setStage('')}
+ return {tracking:Boolean(endpoint),id,stage,busy,error,launch,confirm,dismiss,edit,pending,reopen:()=>setStage('ask')}
 }
 
 

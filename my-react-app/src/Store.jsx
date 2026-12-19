@@ -1,3 +1,4 @@
+import {flushSync} from 'react-dom'
 import {useState,useEffect,useRef} from 'react'
 import {ShoppingBag, ArrowRight,ArrowLeft, Leaf, Menu,X, Plus,Minus, CookingPot, Wheat, Droplet, Amphora, Flame, Sprout, Heart, RotateCcw, Phone, MapPin, Mail, ArrowUpRight} from 'lucide-react'
 import {FontAwesomeIcon} from '@fortawesome/react-fontawesome'
@@ -173,15 +174,16 @@ export default function Store(){
  function checkout(e){
    e.preventDefault()
    if(count){
-     submission.launch()
+     flushSync(()=>submission.launch())
      window.open(phone+'?text='+encodeURIComponent(message),'_blank','noopener,noreferrer')
    }
  }
  useEffect(()=>{
    if(submission.stage==='ask'&&!drawer.current.open)drawer.current.showModal()
+   if(submission.stage)drawer.current.scrollTop=0
  },[submission.stage])
- const order=<dialog ref={drawer} onCancel={e=>{if(submission.busy)e.preventDefault()}} onClose={()=>{submission.dismiss();setCustomer({name:'',mobile:'',address:''})}} aria-label="Your order" className="drawer" onClick={e=>{if(!submission.busy&&e.target===e.currentTarget)closeOrder()}}>
- {submission.stage?<div className="sentCheck">
+ const order=<dialog ref={drawer} onCancel={e=>{if(submission.busy)e.preventDefault()}} onClose={()=>{submission.dismiss();setCustomer({name:'',mobile:'',address:''})}} aria-label={submission.stage?'Order confirmation':'Your order'} className={submission.stage?'confirmationPopup':'drawer'} onClick={e=>{if(!submission.busy&&e.target===e.currentTarget)closeOrder()}}>
+ {submission.stage?<div className="sentCheck" key={submission.stage} role="status">
    <span>Vibisri · {submission.id}</span>
    {submission.stage==='done'?<>
      <h2>{submission.tracking?'Order submitted':'Thank you for sending'}</h2>
@@ -214,11 +216,12 @@ export default function Store(){
      <label>Mobile number<input type="tel" name="mobile" autoComplete="tel" inputMode="tel" required maxLength={20} placeholder="10-digit mobile number" value={customer.mobile} onChange={updateCustomer}/></label>
      <label>Delivery address<textarea name="address" autoComplete="street-address" required rows={3} maxLength={400} placeholder="House number, street, city and PIN code" value={customer.address} onChange={updateCustomer}/></label>
    </form>
-   <p className="privacy">After sending, return here to confirm. {submission.tracking?'We record order items and a browser ID for shop reports.':''} Delivery details go to WhatsApp only.</p>
+   <p className="privacy">After tapping Send in WhatsApp, switch back to this tab and tap “Yes, I sent it”. {submission.tracking?'We record order items and a browser ID for shop reports.':''} Delivery details go to WhatsApp only.</p>
    <section className="preview"><h2>WhatsApp message preview</h2>{message}</section>
    </>:<p>Your order is empty.</p>}
    </div>
    <div className="orderActions">
+   {submission.pending&&<button className="pendingBtn" onClick={submission.reopen}>Already sent on WhatsApp? Confirm here</button>}
    {count>0&&<button type="submit" form="delivery" className="send"><FontAwesomeIcon icon={faWhatsapp}/> Place order on WhatsApp</button>}
    <button className="back" onClick={closeOrder}><ArrowLeft/> Continue shopping</button></div>
  </div>}</dialog>
@@ -286,7 +289,7 @@ export default function Store(){
  {order}
  {count>0&&!atFooter&&<aside className="orderBar">
  <div aria-live="polite"><strong>{amount}</strong><span>{count} {count===1?'item':'items'} · Order via WhatsApp</span></div>
- <button onClick={openOrder}>View order</button>
+ <button onClick={submission.pending?submission.reopen:openOrder}>{submission.pending?'Confirm order':'View order'}</button>
  </aside>}
  </div>
 }
