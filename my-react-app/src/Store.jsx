@@ -103,36 +103,12 @@ export default function Store(){
  const shopHref=aboutPage?'/#shop':'#shop'
  const blogHref=aboutPage?'/#blog':'#blog'
  const notesDialog=useRef(null)
- const offerDialog=useRef(null)
- const storySection=useRef(null)
- const offerShown=useRef(false)
+ const storyLink=useRef(null)
+ const [showStoryOffer,setShowStoryOffer]=useState(true)
  const [note,selectNote]=useState(posts[0])
  const [noteTopic,setNoteTopic]=useState('All notes')
  useEffect(()=>{
-   if(aboutPage){
-     document.title='About Us | Vibisri Homemade Spices'
-     return
-   }
-   let timer
-   let storyVisible=false
-   function scheduleOffer(){
-     clearTimeout(timer)
-     if(!storyVisible||offerShown.current)return
-     timer=setTimeout(()=>{
-       if(document.querySelector('dialog[open]'))return
-       offerShown.current=true
-       offerDialog.current.showModal()
-       observer.disconnect()
-       window.removeEventListener('scroll',scheduleOffer)
-     },350)
-   }
-   const observer=new IntersectionObserver(([entry])=>{
-     storyVisible=entry.intersectionRatio>=.25
-     scheduleOffer()
-   },{rootMargin:'-72px 0px 0px',threshold:.25})
-   observer.observe(storySection.current)
-   window.addEventListener('scroll',scheduleOffer,{passive:true})
-   return ()=>{clearTimeout(timer);observer.disconnect();window.removeEventListener('scroll',scheduleOffer)}
+   if(aboutPage)document.title='About Us | Vibisri Homemade Spices'
  },[aboutPage])
  const initial=!location.hash&&location.pathname==='/'
  const [landsOnShop]=useState(()=>location.hash==='#shop'||location.pathname==='/products')
@@ -464,16 +440,23 @@ export default function Store(){
  <p>{trio.map(packLabel).join(' · ')}</p>
  <button className="cta" onClick={addTrio}>{trioSizeChanged?'Review pack sizes':'Add all three · ₹'+trio.reduce((sum,p)=>sum+p.price,0)} <Plus/></button></div>
  </section>
- <section id="story" ref={storySection}><img loading="lazy" decoding="async" src={spices} alt="Ground spices in wooden spoons"/><div><label>Our Story</label><h2>From our kitchen to yours</h2><p>At Vibisri, we make the blends we reach for at home, from the chilli powder in a weekday kuzhambu to the masala in a Sunday chicken curry. Our collection brings those South Indian kitchen staples together in one place.</p><a className="cta" href="/about-us">Meet the people behind Vibishri <ArrowRight/></a></div></section>
- <dialog className="storyOffer" ref={offerDialog} aria-labelledby="storyOfferTitle" onClick={e=>{if(e.target===e.currentTarget)e.currentTarget.close()}}>
-   <button className="closeOffer" aria-label="Close offer" onClick={()=>offerDialog.current.close()} autoFocus><X/></button>
-   <div className="storyOfferCopy">
-     <h2 id="storyOfferTitle">10% off your first order</h2>
-     <p>Spend over ₹{FIRST_ORDER_MINIMUM} and apply the offer in View order using your mobile number.</p>
-     <a className="cta" href="#shop" onClick={()=>offerDialog.current.close()}>Shop now <ArrowRight/></a>
+ <section id="story">
+   <img loading={location.hash==='#story'?'eager':'lazy'} decoding="async" src={spices} alt="Ground spices in wooden spoons"/>
+   <div>
+     <label>Our Story</label><h2>From our kitchen to yours</h2>
+     <p>At Vibisri, we make the blends we reach for at home, from the chilli powder in a weekday kuzhambu to the masala in a Sunday chicken curry. Our collection brings those South Indian kitchen staples together in one place.</p>
+     <a className="cta" href="/about-us" ref={storyLink}>Meet the people behind Vibishri <ArrowRight/></a>
    </div>
-   <div className="storyOfferPhoto"><SpiceArtwork/></div>
- </dialog>
+   {showStoryOffer&&<aside className="storyOffer" aria-labelledby="storyOfferTitle">
+     <button type="button" className="closeOffer" aria-label="Close offer" onClick={()=>{setShowStoryOffer(false);storyLink.current.focus()}}><X aria-hidden="true"/></button>
+     <div className="storyOfferCopy">
+       <h3 id="storyOfferTitle">10% off your first order</h3>
+       <p>Spend over ₹{FIRST_ORDER_MINIMUM} and apply the offer in View order using your mobile number.</p>
+       <a className="cta" href="#shop">Shop now <ArrowRight aria-hidden="true"/></a>
+     </div>
+     <div className="storyOfferPhoto"><SpiceArtwork/></div>
+   </aside>}
+ </section>
  <section id="blog">
  <div className="blogHeading"><span className="blogLogo"><img src={logo} alt="Vibisri"/></span><h2>Kitchen Notes</h2></div>
  <div className="noteTopics" role="group" aria-label="Filter Kitchen Notes">{noteTopics.map(([topic,Icon])=><button key={topic} aria-pressed={noteTopic===topic} onClick={()=>setNoteTopic(topic)}><Icon aria-hidden="true"/>{topic}</button>)}</div>
