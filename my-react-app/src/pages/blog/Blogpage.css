@@ -1,0 +1,480 @@
+/* === Blog Page Global Layout === */
+.blogpage-container {
+  background-color: #f0ebe1;
+  height: 100%;
+  width: 1728px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  min-height: 100vh;
+  width: 100%;
+  overflow-x: hidden;
+  padding-bottom: 5px;
+}
+
+
+
+/* === Content Section === */
+.blog-content {
+  margin-top: 50px;
+  background: #fffaf0;
+  border-radius: 32px;
+  border: 1px solid rgba(38, 37, 34, 0.2);
+  width: 110%;
+  max-width: 1300px;
+  padding: 50px 40px;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+}
+
+.blog-hero {
+  text-align: center;
+  margin-bottom: 40px;
+}
+
+.recipe-title {
+  display: inline-block;
+  background: #ee6352;
+  color: white;
+  font-size: 15px;
+  font-weight: 600;
+  border-radius: 15px;
+  padding: 5px 15px;
+  text-transform: uppercase;
+  margin-bottom: 15px;
+}
+
+.blog-title {
+  font-family: "Montserrat", sans-serif;
+  font-weight: 800;
+  font-size: 56px;
+  color: #222;
+  letter-spacing: -1px;
+  text-transform: uppercase;
+  margin-bottom: 15px;
+}
+
+.item-description {
+  font-family: "Roboto", sans-serif;
+  color: #444;
+  font-size: 16px;
+  line-height: 1.6;
+  max-width: 700px;
+  margin: 0 auto;
+}
+
+.blog-timer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 30px;
+  margin-top: 20px;
+}
+
+.rec {
+  font-family: "Montserrat", sans-serif;
+  font-weight: 600;
+  font-size: 13px;
+  text-transform: uppercase;
+  color: #333;
+}
+
+.rec-logo {
+  width: 100%;
+  border-radius: 24px;
+}
+
+/* === Hero Image === */
+.rec-logo2 {
+  width: 100%;
+  max-width: 900px;
+  height: auto;
+  border-radius: 24px;
+  display: block;
+}
+
+/* === Blog Section === */
+.blog-section {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  gap: 30px;
+  margin-top: 20px;
+}
+
+.blog-text {
+  flex: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  color: rgba(51, 51, 51, 0.8);
+
+}
+
+.blog-subtitle {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 700;
+  /* 700 means bold */
+  font-style: normal;
+  /* Use 'normal' instead of 'Bold' */
+  font-size: 24px;
+  line-height: 120%;
+  /* Equivalent to 1.2 */
+  letter-spacing: -0.01em;
+  /* -1% = -0.01em */
+
+}
+
+.blog-section-box h2 {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 600;
+  /* 600 = SemiBold */
+  font-style: normal;
+  /* 'SemiBold' is not valid; use normal */
+  font-size: 18px;
+  line-height: 100%;
+  /* or 1 for shorthand */
+  letter-spacing: 0.02em;
+  /* 2% ≈ 0.02em */
+  text-transform: uppercase;
+  color: rgba(238, 99, 82, 1);
+
+}
+
+.blog-item {
+  font-family: 'Roboto', sans-serif;
+  font-weight: 500;
+  font-style: normal;
+  font-size: 15px;
+  line-height: 170%;
+  letter-spacing: 0.01em;
+}
+
+.blog-item1 {
+  font-family: 'Roboto', sans-serif;
+  font-weight: 700;
+  font-style: normal;
+  font-size: 14px;
+  line-height: 120%;
+  letter-spacing: 0.01em;
+  margin-top: 10px;
+}
+
+.blog-item2 {
+  width: 320px;
+  height: 40px;
+  transform: rotate(0deg);
+  opacity: 1;
+
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 700;
+  /* 700 = Bold */
+  font-style: normal;
+  /* 'Bold' is not valid */
+  font-size: 40px;
+  line-height: 100%;
+  /* or 1 */
+  letter-spacing: 0.01em;
+  /* 1% ≈ 0.01em */
+  text-transform: uppercase;
+  color: rgba(51, 51, 51, 1);
+
+}
+
+.blog-item4 {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 600;
+  /* 600 = SemiBold */
+  font-style: normal;
+  /* 'SemiBold' is not valid */
+  font-size: 18px;
+  line-height: 180%;
+
+  /* or simply 1 */
+  letter-spacing: 0.02em;
+  /* 2% ≈ 0.02em */
+  text-transform: uppercase;
+}
+
+.blog-item5 {
+  font-family: 'Roboto', sans-serif;
+  font-weight: 300;
+  font-style: normal;
+  font-size: 15px;
+  line-height: 140%;
+  margin-left: 13px;
+  letter-spacing: 0.01em;
+
+}
+
+.blog-item12 {
+  font-family: 'Roboto', sans-serif;
+  font-weight: 400;
+  font-style: normal;
+  font-size: 14px;
+  line-height: 150%;
+  letter-spacing: 0.01em;
+  margin-top: 5px;
+  color: rgba(51, 51, 51, 0.8);
+
+}
+
+.blog-feature-container {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.blog-feature {
+  background: #fff;
+  border-radius: 24px;
+  border: 1px solid rgba(38, 37, 34, 0.2);
+  padding: 15px 20px;
+}
+
+.blog-feature-title {
+  font-family: "Montserrat", sans-serif;
+  font-weight: 600;
+  font-size: 14px;
+  color: #ee6352;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+.icons {
+  display: flex;
+  width: 231px;
+  height: 48px;
+  transform: rotate(0deg);
+  opacity: 1;
+  border-radius: 24px;
+  border: 1px solid black;
+  gap: 19px;
+  padding: 12px 24px;
+  /* shorthand for top/bottom + left/right */
+}
+
+.icons p {
+  font-size: 17px;
+}
+
+.icon-img {
+  font-size: 21px;
+  margin-top: -3px;
+}
+
+.icon-img:hover {
+
+  color: #ee6352;
+  cursor: pointer;
+}
+
+.blog-author {
+  display: flex;
+  width: 645px;
+  height: 181px;
+  transform: rotate(0deg);
+  opacity: 1;
+  gap: 16px;
+}
+
+.blog-author-pic {
+  width: 143px;
+  height: 163px;
+  transform: rotate(0deg);
+  opacity: 1;
+  border-radius: 12px;
+  background: rgba(217, 217, 217, 1);
+
+}
+
+.blog-author-info {
+  display: flex;
+  flex-direction: column;
+  width: 509px;
+  height: 181px;
+  transform: rotate(0deg);
+  opacity: 1;
+  gap: 15px;
+
+}
+
+.blog-reaadmore {
+  border: 1px solid black;
+  border-radius: 24px;
+  width: 107px;
+  height: 35px;
+  transform: rotate(0deg);
+  opacity: 1;
+  font-family: 'Roboto', sans-serif;
+  font-weight: 500;
+  font-style: normal;
+  font-size: 14px;
+  line-height: 190%;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  padding: 6px 9px 8px 9px;
+
+
+}
+
+.blog-feature-list {
+  font-family: "Roboto", sans-serif;
+  font-size: 14px;
+  color: #555;
+  line-height: 1.5;
+}
+
+/* === Similar Recipes Section === */
+.featured-section {
+  background: #fffaf0;
+  width: 100%;
+  max-width: 1300px;
+  margin: 80px auto 0 auto;
+  border: 1px solid rgba(38, 37, 34, 0.24);
+  border-radius: 24px;
+  padding: 30px;
+}
+
+.header-wrapper {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 25px;
+}
+
+.header-wrapper h4 {
+  font-family: "Montserrat", sans-serif;
+  font-weight: 700;
+  font-size: 20px;
+  text-transform: uppercase;
+  color: rgba(51, 51, 51, 0.8);
+}
+
+.header-btn {
+  display: flex;
+  gap: 10px;
+}
+
+.arrow-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid rgba(38, 37, 34, 0.24);
+  background-color: #f0ebe1;
+  color: #333;
+  font-size: 20px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.arrow-btn:hover {
+  background: #fff;
+}
+
+.card-wrapper {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 24px;
+}
+
+.recipe-card {
+  border-radius: 24px;
+  background: #fff;
+  overflow: hidden;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+  transition: transform 0.3s ease;
+}
+
+.recipe-card:hover {
+  transform: translateY(-5px);
+}
+
+.recipe-card-img {
+  width: 100%;
+  height: 230px;
+  object-fit: cover;
+}
+
+.recipe-card-content {
+  padding: 20px;
+  background: rgba(255, 251, 242, 1);
+
+}
+
+.recipe-card-title {
+  font-family: "Montserrat", sans-serif;
+  font-weight: 700;
+  font-size: 18px;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+.recipe-card-desc {
+  font-family: "Roboto", sans-serif;
+  font-size: 15px;
+  color: #555;
+  margin-bottom: 10px;
+}
+
+.view-recipe-btn {
+  background: #262522;
+  color: #fff;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-weight: 500;
+  margin-top: 10px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.view-recipe-btn:hover {
+  background: #444;
+}
+
+/* === MOBILE RESPONSIVENESS === */
+@media (max-width: 768px) {
+  .blogpage-container {
+    width: 100%;
+  }
+  .blog-content {
+    width: 100%;
+    padding: 30px 15px;
+    border-radius: 16px;
+  }
+  .blog-section {
+    flex-direction: column;
+  }
+  .blog-title {
+    font-size: 36px;
+  }
+  .blog-item2 {
+    font-size: 28px;
+    height: auto;
+    width: 100%;
+  }
+  .blog-author {
+    flex-direction: column;
+    width: 100%;
+    height: auto;
+  }
+  .blog-author-info {
+    width: 100%;
+    height: auto;
+  }
+  .icons {
+    width: 100%;
+    justify-content: center;
+  }
+  .blog-text {
+    width: 100%;
+  }
+  .blog-feature-container {
+    width: 100%;
+  }
+  .card-wrapper {
+    grid-template-columns: 1fr;
+  }
+}
