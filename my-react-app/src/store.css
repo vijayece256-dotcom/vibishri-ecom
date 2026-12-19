@@ -467,15 +467,17 @@ dialog.confirmationPopup{inset:0;margin:auto;width:min(440px,92vw);max-height:90
 .pendingBtn{display:block;width:100%;margin-bottom:8px;color:#ffae70;font-weight:600}
 @media(max-height:480px){.confirmationPopup .sentCheck{padding:15px}.confirmationPopup h2{font-size:26px}}
 
-.storyOffer{position:relative;grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);width:min(100%,700px);margin:0 auto;border:1px solid #9b603f;border-radius:20px;background:#24150e;overflow:clip}
+.storyOffer{width:min(660px,92vw);border:1px solid #9b603f;background:#24150e;overflow:hidden auto;scrollbar-width:none}
+.storyOffer::-webkit-scrollbar{display:none}
+.storyOffer[open]{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
 .storyOfferCopy{min-width:0;padding:clamp(22px,4vw,42px);align-self:center}
-.storyOffer h3{margin:0;font-size:clamp(28px,4vw,44px);color:#fff1e6;line-height:1.05}
+.storyOffer h2{font-size:clamp(34px,5.6vw,54px);color:#fff1e6;line-height:.98}
 .storyOffer p{margin:16px 0 22px;line-height:1.5;font-size:16px}
 .storyOfferPhoto{display:grid;min-width:0;overflow:clip;background:radial-gradient(ellipse,#915027,#4b2718 75%)}
 .storyOfferPhoto .spiceArtwork::before{width:68%}
 .closeOffer{position:absolute;z-index:1;top:10px;right:10px;width:38px;height:38px;border-radius:50%;background:#21140f;border:1px solid #faf8f648}
 @media(max-width:540px){
- .storyOffer{grid-template-columns:1fr}
+ .storyOffer[open]{grid-template-columns:1fr}
  .storyOfferPhoto{grid-row:1;height:clamp(130px,27svh,185px)}
  .storyOfferPhoto .spiceArtwork::before{width:35%;max-width:125px}
  .storyOfferPhoto .spiceArtLogo{width:min(44%,155px)}
