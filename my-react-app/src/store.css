@@ -448,3 +448,10 @@ dialog.drawer{overflow:hidden;height:100dvh}
 .delivery ::placeholder{color:#b3a59c}
 @media(max-width:600px){dialog.drawer{width:100%;border-radius:0}}
 @media(max-height:400px){.orderActions .back{display:none}.drawer .review{padding-block:4px}.review>.row{padding-bottom:2px}}
+.sentCheck{padding:36px 24px;height:100%;overflow:auto;background:radial-gradient(ellipse at top,#392416,transparent 65%)}
+.sentCheck span{color:var(--accent);font-size:13px;overflow-wrap:anywhere}
+.sentCheck h2{font-size:34px;margin:22px 0 12px}
+.sentCheck .send{width:100%;font-size:17px}
+.sentCheck [role=alert]{color:#ffb492}
+.sentCheck button:disabled{opacity:.6;cursor:wait}
+.review .privacy{font-size:13px}

@@ -6,6 +6,7 @@ import {products} from './data/mockProducts'
 import spices from './blogpic/mainblogpic.jpg'
 import curry from './blogpic/pic2.png'
 import './store.css'
+import {useSubmission} from './useSubmission'
 
 const photos=['Chilli powder','Chicken 65','Chicken masala','Curry Masala','Garam Masala','Kulambu milagai',null,'Malli']
 const categories=['All','Spices','Oil','Health Mix','Pickles']
@@ -147,7 +148,12 @@ export default function Store(){
  const lines=catalog.filter(p=>cart[p.id]>0)
  const total=lines.reduce((sum,p)=>sum+p.price*cart[p.id],0)
  const count=lines.reduce((sum,p)=>sum+cart[p.id],0)
- const message=['Hello Vibisri Homemade Spices! I would like to order:',
+ const submission=useSubmission(cart,lines,()=>{
+   save({})
+   setSizes({})
+   setCustomer({name:'',mobile:'',address:''})
+ })
+ const message=['Order ID: '+submission.id,'Hello Vibisri Homemade Spices! I would like to order:',
    ...lines.map(p=>p.name+' × '+cart[p.id]+' — ₹'+p.price*cart[p.id]),
    'Subtotal: ₹'+total,'',
    'Name: '+customer.name.trim(),
@@ -160,16 +166,37 @@ export default function Store(){
  if(id)document.getElementById(id)?.scrollIntoView()
  
  },[])
- function change(id,n){if(cart[id]===1&&n===-1)pickSize(id,null);save(old=>({...old,[id]:Math.max(0,(old[id]||0)+n)}))}
+ function change(id,n){if(cart[id]===1&&n===-1)pickSize(id,null);save(old=>({...old,[id]:Math.min(999,Math.max(0,(old[id]||0)+n))}))}
  function quantity(p){return <div className="qty"><button aria-label={'Decrease '+packName(p)} onClick={()=>change(p.id,-1)}><Minus/></button>{cart[p.id]}<button aria-label={'Increase '+packName(p)} onClick={()=>change(p.id,1)}><Plus/></button></div>}
 
  const amount='₹'+total
  function checkout(e){
    e.preventDefault()
-   if(count)window.open(phone+'?text='+encodeURIComponent(message),'_blank','noopener,noreferrer')
+   if(count){
+     submission.launch()
+     window.open(phone+'?text='+encodeURIComponent(message),'_blank','noopener,noreferrer')
+   }
  }
- const order=<dialog ref={drawer} onClose={()=>setCustomer({name:'',mobile:'',address:''})} aria-label="Your order" className="drawer" onClick={e=>{if(e.target===e.currentTarget)closeOrder()}}>
- <div className="review">
+ useEffect(()=>{
+   if(submission.stage==='ask'&&!drawer.current.open)drawer.current.showModal()
+ },[submission.stage])
+ const order=<dialog ref={drawer} onCancel={e=>{if(submission.busy)e.preventDefault()}} onClose={()=>{submission.dismiss();setCustomer({name:'',mobile:'',address:''})}} aria-label="Your order" className="drawer" onClick={e=>{if(!submission.busy&&e.target===e.currentTarget)closeOrder()}}>
+ {submission.stage?<div className="sentCheck">
+   <span>Vibisri · {submission.id}</span>
+   {submission.stage==='done'?<>
+     <h2>{submission.tracking?'Order submitted':'Thank you for sending'}</h2>
+     <p>Please wait for the shop to confirm availability and delivery on WhatsApp.</p>
+     <button className="send" onClick={closeOrder}>Continue shopping</button>
+   </>:<>
+     <h2>Did you send your order?</h2>
+     <p>{count} {count===1?'item':'items'} · {amount}</p>
+     <p>Tap Yes only after sending the WhatsApp message. The shop will confirm your order separately.</p>
+     {submission.error&&<p role="alert">{submission.error}</p>}
+     <button className="send" disabled={submission.busy} onClick={submission.confirm}>{submission.busy?'Saving…':submission.error?'Retry saving':'Yes, I sent it'}</button>
+     <button className="back" disabled={submission.busy} onClick={submission.edit}>{customer.name?'Review or send again':'Review order'}</button>
+     <button className="back" disabled={submission.busy} onClick={closeOrder}>Close</button>
+   </>}
+ </div>:<div className="review">
    <div className="row"><h1>Your order</h1><button aria-label="Close order" onClick={closeOrder}><X/></button></div>
    <div className="orderBody" ref={orderBody} tabIndex={0} aria-label="Order details" role="region">
    {count?<><p>Review your items, then send your order on WhatsApp to confirm availability and delivery.</p>
@@ -187,13 +214,14 @@ export default function Store(){
      <label>Mobile number<input type="tel" name="mobile" autoComplete="tel" inputMode="tel" required maxLength={20} placeholder="10-digit mobile number" value={customer.mobile} onChange={updateCustomer}/></label>
      <label>Delivery address<textarea name="address" autoComplete="street-address" required rows={3} maxLength={400} placeholder="House number, street, city and PIN code" value={customer.address} onChange={updateCustomer}/></label>
    </form>
+   <p className="privacy">After sending, return here to confirm. {submission.tracking?'We record order items and a browser ID for shop reports.':''} Delivery details go to WhatsApp only.</p>
    <section className="preview"><h2>WhatsApp message preview</h2>{message}</section>
    </>:<p>Your order is empty.</p>}
    </div>
    <div className="orderActions">
    {count>0&&<button type="submit" form="delivery" className="send"><FontAwesomeIcon icon={faWhatsapp}/> Place order on WhatsApp</button>}
    <button className="back" onClick={closeOrder}><ArrowLeft/> Continue shopping</button></div>
- </div></dialog>
+ </div>}</dialog>
  function preventWordSelection(event){
    if(event.detail>1 && !event.target.closest('input,textarea,[contenteditable=true],button,a')){
      event.preventDefault()
@@ -262,3 +290,4 @@ export default function Store(){
  </aside>}
  </div>
 }
+
