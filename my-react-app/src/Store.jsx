@@ -515,7 +515,7 @@ export default function Store() {
           <a href={phone}><FontAwesomeIcon icon={faWhatsapp} />Chat on WhatsApp</a>
           {import.meta.env.VITE_CONTACT_EMAIL && <a href={'mailto:' + import.meta.env.VITE_CONTACT_EMAIL}><Mail />{import.meta.env.VITE_CONTACT_EMAIL}</a>}
         </div>
-        <div><h3>Address</h3><address><MapPin /><span>12, Sample Street,<br />Kumarapalayam, Namakkal,<br />Tamil Nadu 638183, India</span></address></div>
+        <div><h3>Address</h3><address><MapPin /><span>3/535-6/1, Sashti Nagar,<br />Kuppandapalayam, Kumarapalayam,<br />Namakkal District, Tamil Nadu 638183, India</span></address></div>
       </div>
       <div className="footBase"><span>© {new Date().getFullYear()} Vibisri Homemade Spices</span></div>
     </footer>
