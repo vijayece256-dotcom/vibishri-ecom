@@ -1,6 +1,6 @@
 import { flushSync } from 'react-dom'
 import { useState, useEffect, useRef, useSyncExternalStore } from 'react'
-import { ShoppingBag, ArrowRight, ArrowLeft, Leaf, Menu, X, Plus, Minus, Trash2, CookingPot, Wheat, Amphora, Flame, Sprout, Heart, RotateCcw, Phone, MapPin, Mail, ArrowUpRight } from 'lucide-react'
+import { ShoppingBag, ArrowRight, ArrowLeft, Leaf, Menu, X, Plus, Minus, Trash2, CookingPot, Wheat, Amphora, Flame, Sprout, Heart, RotateCcw, Phone, MapPin, Mail, ArrowUpRight, Truck, ShieldCheck } from 'lucide-react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faWhatsapp } from '@fortawesome/free-brands-svg-icons'
 import { shopCatalog } from './data/shopCatalog'
@@ -463,6 +463,16 @@ export default function Store() {
           <button disabled={currentPage === pageCount - 1} onClick={() => goToPage(currentPage + 1)}>Next <ArrowRight aria-hidden="true" /></button>
         </div>}
       </section>
+      <ul className="shopPromises" aria-label="Shopping with Vibishri" role="list">
+        <li><Truck aria-hidden="true" /> <span>Dispatch within 7 days</span></li>
+        <li><Sprout aria-hidden="true" /> <span>100% Natural</span></li>
+        <li><ShieldCheck aria-hidden="true" /> <span>Quality Assured</span></li>
+        <li>
+          <button type="button" aria-haspopup="dialog" onClick={openOrder}>
+            <FontAwesomeIcon icon={faWhatsapp} aria-hidden="true" /> <span>Order on WhatsApp</span>
+          </button>
+        </li>
+      </ul>
       <section className="feature">
         <div className="trio">{trio.map(p => <ShopImage key={p.id} name={p.photo} alt={p.name} sizes="(max-width: 820px) 135px, 200px" />)}</div>
         <div><label>Featured collection</label><h2>Everyday spice trio</h2>
