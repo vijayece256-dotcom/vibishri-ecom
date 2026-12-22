@@ -247,8 +247,8 @@ const Blogpage = () => {
                         <div className="blog-author">
                             <img className="blog-author-pic" src={"https://iili.io/KtdJrzb.jpg"} alt="author" />
                             <div className='blog-author-info'>
-                                <p className="blog-author-name">Written by <span style={{ fontWeight: '600' }}>VibiSri Team</span></p>
-                                <p className="blog-author-desc">The VibiSri Team is passionate about bringing you the best in culinary delights, sharing recipes, tips, and stories that inspire your kitchen adventures.</p>
+                                <p className="blog-author-name">Written by <span style={{ fontWeight: '600' }}>Vibishri Team</span></p>
+                                <p className="blog-author-desc">The Vibishri Team is passionate about bringing you the best in culinary delights, sharing recipes, tips, and stories that inspire your kitchen adventures.</p>
                                 <p className='blog-reaadmore'>Learn More</p>
                             </div>
 

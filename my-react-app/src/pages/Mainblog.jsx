@@ -63,7 +63,7 @@ const Mainblog = () => {
                     <div className="banner-item">
                         <img src="https://iili.io/KtddJBR.md.png" alt="icon" />
                         <div>
-                            <h4>VibiSri Specials</h4>
+                            <h4>Vibishri Specials</h4>
                             <p>Chef's pick</p>
                         </div>
                     </div>

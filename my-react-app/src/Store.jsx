@@ -109,7 +109,7 @@ export default function Store() {
   const [note, selectNote] = useState(posts[0])
   const [noteTopic, setNoteTopic] = useState('All notes')
   useEffect(() => {
-    if (aboutPage) document.title = 'About Us | Vibisri Homemade Spices'
+    if (aboutPage) document.title = 'About Us | Vibishri Homemade Spices'
   }, [aboutPage])
   useEffect(() => {
     const story = storySection.current
@@ -295,7 +295,7 @@ export default function Store() {
     </div>
     <button type="button" aria-describedby="checkoutOfferStatus" aria-pressed={Boolean(discount)} disabled={!offerEligible} onClick={() => { setAppliedOffer(discount ? '' : offerKey); setOrderError('') }}>{discount ? 'Remove offer' : 'Apply offer'}</button>
   </div>
-  const message = ['Order ID: ' + submission.id, 'Hello Vibisri Homemade Spices! I would like to order:',
+  const message = ['Order ID: ' + submission.id, 'Hello Vibishri Homemade Spices! I would like to order:',
   ...lines.map(p => packLabel(p) + ' × ' + cart[p.id] + ' — ₹' + p.price * cart[p.id]),
   'Subtotal: ' + rupees.format(subtotal),
   ...(discount ? ['First order discount (10%): −' + rupees.format(discount)] : []),
@@ -375,7 +375,7 @@ export default function Store() {
   }, [submission.stage])
   const order = <dialog ref={drawer} onCancel={e => { if (submission.busy || preparing) e.preventDefault() }} onClose={() => { submission.dismiss(); setCustomer(emptyCustomer); setAppliedOffer(''); setEligibility(null); setOrderError(''); setWhatsappLink('') }} aria-label={submission.stage ? 'Order confirmation' : 'Your order'} className={submission.stage ? 'confirmationPopup' : 'drawer'} onClick={e => { if (!submission.busy && !preparing && e.target === e.currentTarget) closeOrder() }}>
     {submission.stage ? <div className="sentCheck" key={submission.stage} role="status">
-      <span>Vibisri · {submission.id}</span>
+      <span>Vibishri · {submission.id}</span>
       {submission.stage === 'done' ? <>
         <h2>Order submitted</h2>
         <p>Please wait for the shop to confirm availability and delivery on WhatsApp.</p>
@@ -431,11 +431,11 @@ export default function Store() {
     }
   }
   return <div id="home" onMouseDown={preventWordSelection} className={count ? 'hasOrder' : ''}>
-    <header><a className="storeLogo" href={homeHref}><img src={logo} alt="Vibisri" /></a>
+    <header><a className="storeLogo" href={homeHref}><img src={logo} alt="Vibishri" /></a>
       <nav className={menu ? 'open' : ''} onClick={() => toggle(false)}><a href={homeHref}>Home</a><a href={shopHref}>Shop</a><a href="/about-us" aria-current={aboutPage ? 'page' : undefined}>About Us</a><a href={blogHref}>Kitchen Notes</a><a href="#contact">Contact</a></nav>
-      <div className="right"><strong>Vibisri <small>Homemade Spices</small></strong><button className="bag" ref={bagButton} aria-label={'Cart, ' + count + ' items'} onClick={openOrder}><ShoppingBag /><b>{count}</b></button><button className="menu" aria-label="Menu" onClick={() => toggle(!menu)}>{menu ? <X /> : <Menu />}</button></div></header>
+      <div className="right"><strong>Vibishri <small>Homemade Spices</small></strong><button className="bag" ref={bagButton} aria-label={'Cart, ' + count + ' items'} onClick={openOrder}><ShoppingBag /><b>{count}</b></button><button className="menu" aria-label="Menu" onClick={() => toggle(!menu)}>{menu ? <X /> : <Menu />}</button></div></header>
     {aboutPage ? <AboutStore /> : <main><div className="hero"><div className="copy">
-      <label><Sprout /> Vibisri Homemade Spices</label>
+      <label><Sprout /> Vibishri Homemade Spices</label>
       <h1>Authentic taste.<br /><em>Made at home.</em></h1>
       <p>Discover homemade spices, malt mixes and pickles that bring the flavours of South India to your kitchen.</p>
       <div className="actions"><a className="cta" href="#shop">Shop Now <ArrowRight /></a><a href={phone} target="_blank" rel="noreferrer"><FontAwesomeIcon icon={faWhatsapp} /> Chat on WhatsApp</a></div></div>
@@ -473,7 +473,7 @@ export default function Store() {
         <img loading={location.hash === '#story' ? 'eager' : 'lazy'} decoding="async" src={spices} alt="Ground spices in wooden spoons" />
         <div>
           <label>Our Story</label><h2>From our kitchen to yours</h2>
-          <p>At Vibisri, we make the blends we reach for at home, from the chilli powder in a weekday kuzhambu to the masala in a Sunday chicken curry. Our collection brings those South Indian kitchen staples together in one place.</p>
+          <p>At Vibishri, we make the blends we reach for at home, from the chilli powder in a weekday kuzhambu to the masala in a Sunday chicken curry. Our collection brings those South Indian kitchen staples together in one place.</p>
           <a className="cta" href="/about-us">Meet the people behind Vibishri <ArrowRight /></a>
         </div>
       </section>
@@ -487,7 +487,7 @@ export default function Store() {
         <div className="storyOfferPhoto"><SpiceArtwork /></div>
       </dialog>
       <section id="blog">
-        <div className="blogHeading"><span className="blogLogo"><img src={logo} alt="Vibisri" /></span><h2>Kitchen Notes</h2></div>
+        <div className="blogHeading"><span className="blogLogo"><img src={logo} alt="Vibishri" /></span><h2>Kitchen Notes</h2></div>
         <div className="noteTopics" role="group" aria-label="Filter Kitchen Notes">{noteTopics.map(([topic, Icon]) => <button key={topic} aria-pressed={noteTopic === topic} onClick={() => setNoteTopic(topic)}><Icon aria-hidden="true" />{topic}</button>)}</div>
         <div className="posts">{posts.filter(post => noteTopic === 'All notes' || noteTopic === post[3]).map(post => <button className="noteCard" key={post[1]} aria-haspopup="dialog" onClick={() => {
           selectNote(post)
@@ -506,8 +506,8 @@ export default function Store() {
         </div></dialog></main>}
     <footer id="contact">
       <div className="footGrid">
-        <div><a href={homeHref}><img src={logo} alt="Vibisri" /></a>
-          <h3>Vibisri Homemade Spices</h3>
+        <div><a href={homeHref}><img src={logo} alt="Vibishri" /></a>
+          <h3>Vibishri Homemade Spices</h3>
           <span className="licence">FSSAI Lic. No. 22422140000196</span></div>
         <div><h3>Products</h3>{categories.slice(1).map(c => <a key={c} href={aboutPage ? '/?category=' + encodeURIComponent(c) + '#shop' : shopHref} onClick={() => { if (!aboutPage) filter(c) }}>{c}</a>)}</div>
         <div><h3>Contact us</h3>
@@ -517,7 +517,7 @@ export default function Store() {
         </div>
         <div><h3>Address</h3><address><MapPin /><span>3/535-6/1, Sashti Nagar,<br />Kuppandapalayam, Kumarapalayam,<br />Namakkal District, Tamil Nadu 638183, India</span></address></div>
       </div>
-      <div className="footBase"><span>© {new Date().getFullYear()} Vibisri Homemade Spices</span></div>
+      <div className="footBase"><span>© {new Date().getFullYear()} Vibishri Homemade Spices</span></div>
     </footer>
     {order}
     {count > 0 && !atFooter && !orderBarDismissed && <aside className="orderBar">

@@ -45,7 +45,7 @@ const Footer = () => {
             </div>
             <div className="fotter-line"></div>
             <div className="bottom">
-                <p>© 2024 Vibisri. All rights reserved.</p>
+                <p>© 2024 Vibishri. All rights reserved.</p>
             </div>
         </footer>
     )
