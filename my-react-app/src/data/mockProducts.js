@@ -250,7 +250,7 @@ export const products = [
       250,
       500
     ],
-    "availability": false,
+    "availability": true,
     "color": "Brown",
     "priceRange": "0-100",
     "collection": "Spices",

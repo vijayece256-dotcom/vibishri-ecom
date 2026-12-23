@@ -2,6 +2,14 @@
 const TZ='Asia/Kolkata'
 const STATES=['Submitted','Confirmed','Delivered','Cancelled']
 const FIRST_ORDER_MINIMUM=300
+const REGULAR_ORDER_MINIMUM=250
+const COMBO_PACK_SIZE=50
+const COMBO_PACK_COUNT=3
+const COMBOS={
+ podi:['Podi Combo',[19,20,21,13,15,22,14,23,24,25]],
+ masala:['Masala Combo',[4,5,6,8,9,17,18]],
+ 'non-veg':['Non-Veg Combo',[2,3,12,4,5,6,8,9],[3,2,12]]
+}
 const CHECKOUT_HOLD_MS=24*60*60*1000
 // Orderable products and pack prices from src/data/shopCatalog.js.
 const CATALOG={
@@ -12,6 +20,7 @@ const CATALOG={
  6:["Kuzhambu Chilli Powder",{"50":38,"100":75,"250":185}],
  8:["Coriander Powder",{"50":17,"100":34,"250":85}],
  9:["Turmeric Powder",{"50":13,"100":26,"250":65}],
+ 12:["Mutton Masala",{"50":32,"100":64,"250":160}],
  17:["Rasam Powder",{"50":40,"100":80,"250":200}],
  18:["Kootu Powder",{"50":25,"100":50,"250":125}],
  19:["Idli Podi",{"50":30,"100":60,"250":150}],
@@ -70,24 +79,50 @@ function setup(){
 function validOrderIdentity({id,visitor}){
  return typeof id==='string'&&/^VBS-[A-F0-9]{20}$/.test(id)&&typeof visitor==='string'&&/^[A-F0-9]{20}$/.test(visitor)
 }
+function parseCombo(type,products){
+ if(!Object.prototype.hasOwnProperty.call(COMBOS,type))throw Error('Combo')
+ if(!Array.isArray(products)||products.length!==COMBO_PACK_COUNT||new Set(products).size!==COMBO_PACK_COUNT)throw Error('Combo packs')
+ const [name,allowedProducts,mainProducts]=COMBOS[type]
+ if(mainProducts&&!products.some(id=>mainProducts.includes(id)))throw Error('Combo selection')
+ const sorted=products.slice().sort((a,b)=>a-b)
+ let price=0
+ const names=sorted.map(id=>{
+   if(!Number.isInteger(id)||!allowedProducts.includes(id)||!CATALOG[id]?.[1][COMBO_PACK_SIZE])throw Error('Combo product')
+   price+=CATALOG[id][1][COMBO_PACK_SIZE]
+   return CATALOG[id][0]
+ })
+ return {key:[type,...sorted].join(':'),price,label:name+' ('+COMBO_PACK_COUNT+' × '+COMBO_PACK_SIZE+' g: '+names.join(', ')+')'}
+}
 function parseOrder(data){
  const {id,visitor}=data
  const items=data.catalogItems===undefined?data.items:data.catalogItems
  if(!validOrderIdentity(data))throw Error('ID')
- if(!Array.isArray(items)||!items.length||items.length>Object.keys(CATALOG).length)throw Error('Items')
+ if(!Array.isArray(items)||!items.length)throw Error('Items')
  let total=0,packs=0
  const seen=new Set()
- const labels=items.map(({id,size,qty})=>{
+ let hasRegularPacks=false
+ const labels=items.map(({id,size,qty,combo,products})=>{
+   if(!Number.isInteger(qty)||qty<1||qty>999)throw Error('Quantity')
+   if(combo!==undefined){
+     const box=parseCombo(combo,products)
+     if(seen.has(box.key))throw Error('Duplicate combo')
+     seen.add(box.key)
+     total+=box.price*qty
+     packs+=COMBO_PACK_COUNT*qty
+     return box.label+' × '+qty
+   }
    if(!Number.isInteger(id)||seen.has(id))throw Error('Product')
    const [name,prices]=CATALOG[id]||[]
    if(!name)throw Error('Product')
    seen.add(id)
    const price=prices[size]
-   if(!Number.isInteger(size)||!price||!Number.isInteger(qty)||qty<1||qty>999)throw Error('Size or quantity')
+   if(!Number.isInteger(size)||size<=COMBO_PACK_SIZE||!price)throw Error('Pack size')
+   hasRegularPacks=true
    total+=price*qty
    packs+=qty
    return name+' '+size+' g × '+qty
  })
+ if(hasRegularPacks&&total<=REGULAR_ORDER_MINIMUM)throw Error('Order minimum')
  return [new Date(),id,'B-'+visitor,labels.join('\n'),total,'Submitted',packs]
 }
 function reply(data){

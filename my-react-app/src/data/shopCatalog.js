@@ -6,7 +6,7 @@ export const shopCatalog = [
   {id: 6, name: 'Kuzhambu Chilli Powder', photo: 'kulambu-milagai', prices: {50: 38, 100: 75, 250: 185}, note: 'For tangy tamarind kuzhambu and traditional South Indian gravies.'},
   {id: 8, name: 'Coriander Powder', photo: 'malli', prices: {50: 17, 100: 34, 250: 85}, note: 'Ground coriander adds a mellow, earthy note to curries.'},
   {id: 9, name: 'Turmeric Powder', photo: 'turmeric', prices: {50: 13, 100: 26, 250: 65}, note: 'Golden turmeric for dal, rasam and vegetable dishes.'},
-  {id: 12, name: 'Mutton Masala', photo: 'mutton', prices: {50: 32, 100: 64, 250: 160}, available: false},
+  {id: 12, name: 'Mutton Masala', photo: 'mutton', prices: {50: 32, 100: 64, 250: 160}},
   {id: 17, name: 'Rasam Powder', photo: 'rasam-powder', prices: {50: 40, 100: 80, 250: 200}},
   {id: 18, name: 'Kootu Powder', photo: 'kootu-powder', prices: {50: 25, 100: 50, 250: 125}},
   {id: 19, name: 'Idli Podi', photo: 'idli-powder', prices: {50: 30, 100: 60, 250: 150}},

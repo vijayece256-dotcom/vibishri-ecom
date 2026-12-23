@@ -368,20 +368,51 @@ dialog.drawer[open]{animation:slideOrder .32s ease-out}
 .review .orderLine span{font-size:14px}
 .review .preview{padding:16px}
 .review .preview h2{font:700 13px 'DM Sans',sans-serif;letter-spacing:.08em}
-.feature{margin:0 7% 65px;border:1px solid var(--border);border-radius:24px;background:radial-gradient(ellipse at 22% 70%,#462815,#1e1510 55%);display:flex;align-items:center;text-align:left;gap:6%;padding:26px 5%}
-.feature label{justify-content:start}
-.feature label:before{display:none}
-.feature h2{font-size:clamp(29px,3vw,46px);margin:10px 0}
-.feature p{font-size:15px}
-.trio{display:flex;align-items:center;justify-content:center;width:42%;flex:none}
-.trio img{width:42%;margin:0 -6%;transform:rotate(-10deg)}
-.trio img:nth-child(2){width:48%;z-index:1;transform:none}
-.trio img:last-child{transform:rotate(10deg)}
+.comboJump{display:inline-flex;align-items:center;gap:8px;color:#ffc69d;text-underline-offset:4px}
+.comboJump svg{width:16px}
+.shopMinimum{margin:8px auto 18px;font-size:14px}
+.comboShop{margin:0 7% 54px;padding:clamp(20px,4vw,45px);scroll-margin-top:95px;border:1px solid var(--border);border-radius:24px;background:radial-gradient(ellipse at 50% 0%,#462815,#1e1510 75%)}
+.comboShop>h2{margin:0}
+.comboGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:1160px;margin:24px auto 0}
+.comboCard{display:flex;align-items:flex-start;flex-direction:column;padding:18px;background:#241712}
+.comboPacks{display:flex;align-items:center;gap:6px;width:100%;margin-bottom:12px}
+.comboPacks img{width:min(27%,80px);height:auto;aspect-ratio:1;object-fit:contain}
+.comboCard h3{margin:0;font-size:clamp(17px,2vw,24px)}
+.comboCard p{margin:8px 0 18px;font-size:14px}
+.comboCard .add,.comboCard .stockStatus{margin-top:auto}
+.comboCard .stockStatus{padding:10px 0}
+.comboDialog{width:min(500px,94vw);overflow:hidden;text-align:left}
+.comboDialog form{display:flex;flex-direction:column;gap:14px;max-height:88svh;padding:clamp(14px,4vw,24px)}
+.comboDialog .row{flex:none;gap:10px;margin:0}
+.comboDialog h2{font-size:clamp(23px,5vw,34px);text-align:left}
+.comboDialogBody,.comboOptions{min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#c38b5d #271a13}
+.comboDialogBody{display:grid;gap:8px;padding:2px;scrollbar-gutter:stable}
+.comboSlot{min-width:0;border:1px solid #77503c;border-radius:12px;background:#211713}
+.comboSlotButton{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;padding:9px 12px;text-align:left}
+.comboSlotButton small{display:block;margin-bottom:3px;color:#f0bf97;font-size:12px}
+.comboSlotButton svg{flex:none;width:18px;color:#f0bf97}
+.comboSlotButton[aria-expanded=true] svg{transform:rotate(180deg)}
+.comboSlotButton:hover{background:#342219;border-radius:12px}
+.comboOptions{max-height:min(14rem,35svh);min-inline-size:0;margin:0 8px 8px;padding:4px;border:0;border-radius:8px;background:#2b1d15}
+.comboDialog .comboOption{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;justify-content:initial;gap:8px;min-height:42px;padding:7px 8px;border-radius:6px;font-size:14px;cursor:pointer}
+.comboOption::before{display:none}
+.comboOption input{margin:0;accent-color:#e9a772}
+.comboOption:has(input:checked),.comboOption:hover{background:#503324}
+.comboOption:has(input:disabled){opacity:.5;cursor:default}
+.comboOption span:last-child{color:#ffd0a7}
+.comboDialog .send{flex:none;width:100%;margin:0}
+.comboDialog .send:disabled,.orderActions .send:disabled{opacity:.6;cursor:not-allowed}
+.orderPackaging{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);align-items:center;gap:clamp(20px,4vw,56px);margin:0 7% 58px;padding:clamp(14px,2vw,28px);border:1px solid var(--border);border-radius:24px;background:#211611;text-align:left}
+.orderPackaging img{display:block;width:100%;height:auto;object-fit:contain;border-radius:14px;background:#e8d6c4}
+.packagingCopy{padding:0 clamp(0px,2vw,18px) 0 0}
+.packagingCopy h2{margin:0 0 12px;font-size:clamp(27px,4vw,48px)}
+.packagingCopy p{margin:0;max-width:34ch;line-height:1.55}
 .posts{grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;gap:16px}
 .noteCard{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch}
 .noteCard img{height:clamp(130px,13vw,200px)}
 .noteCard span{padding:14px 16px;font-size:21px;text-align:left}
-@media(max-width:820px){.posts{grid-template-columns:1fr}.feature{margin:0 4% 40px;flex-direction:column;text-align:center}.trio{width:min(75%,300px)}.feature label{justify-content:center}.feature label:after{display:none}}
+@media(max-width:820px){.posts{grid-template-columns:1fr}.comboShop{margin-inline:4%}.comboGrid{grid-template-columns:1fr}}
+@media(max-width:700px){.orderPackaging{grid-template-columns:1fr;margin:0 4% 40px}.packagingCopy{padding:0 5px 8px}.packagingCopy p{max-width:none}}
 @media(max-width:540px){
 .shopGrid{gap:10px}article{padding:0 10px 10px}.product{margin:0 -10px 10px;height:120px;font-size:16px}
 .shopPagination{gap:8px}.shopPagination button{padding-inline:9px;font-size:14px}
@@ -407,19 +438,6 @@ article h3{font-size:15px}article p{font-size:13px;line-height:1.35}
     to {transform:translate(calc(-50% + var(--travel)),-16%) rotate(var(--turn)) scale(.82)}
   }
 
-  .feature {overflow:clip;view-timeline-name:--bundle}
-  .trio img {
-    --spread:0%;--angle:0deg;--lift:55%;
-    animation:assemble linear both;
-    animation-timeline:--bundle;
-    animation-range:entry 0% cover 92%;
-  }
-  .trio img:first-child {--spread:-94%;--angle:-46deg;--lift:-16%}
-  .trio img:last-child {--spread:94%;--angle:46deg;--lift:16%}
-  @keyframes assemble {
-    0%,100% {translate:var(--spread) var(--lift);rotate:var(--angle);scale:.78}
-    40%,68% {translate:0 0;rotate:0deg;scale:1}
-  }
   .noteCard {view-timeline-name:--post}
   .noteCard img {
     animation:notePan linear both;
@@ -469,16 +487,15 @@ dialog.drawer{overflow:hidden;height:100dvh}
 }
 @supports (animation-timeline:view()){
  @media(prefers-reduced-motion:no-preference){
-  #story,#blog,.feature{overflow:clip}
+  #story,#blog{overflow:clip}
   #story,#blog{view-timeline-name:--section}
-  #story>img,#story>div,.feature>div:last-child,.noteCard{
+  #story>img,#story>div,.noteCard{
    animation:enterShop linear both;
    animation-timeline:--section;
    animation-range:entry 0% cover 34%;
   }
   #story>img{--shift:-18%}
-  #story>div,.feature>div:last-child{--shift:14%}
-  .feature>div:last-child{animation-timeline:--bundle}
+  #story>div{--shift:14%}
   .noteCard{animation-timeline:view();animation-range:entry 0% cover 29%}
   .noteCard:first-child{--shift:-14%}
   .noteCard:last-child{--shift:14%}

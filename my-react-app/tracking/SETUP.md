@@ -16,6 +16,7 @@
 ## What counts
 
 * Deploy the updated Apps Script version to the existing web app before publishing the frontend. The new checkout initializes its tracking columns and Pending WhatsApp tab on the first request. Incoming orders use the current catalogue prices, and checkout rejects products and pack sizes outside the current catalogue.
+* Individual packs start at 100 g. Orders containing any individual packs must have a merchandise subtotal over ₹250 before discounts. Combo-only orders have no minimum. Podi, Masala and Non-Veg boxes each contain three distinct, in-stock 50 g packs from that box's list at their catalogue prices. Non-Veg boxes include a chicken or mutton masala. When stock changes, update both the storefront availability and the orderable catalogue in Code.gs.
 * The website uses the deployed Google web app by default. VITE_ORDER_WEB_APP_URL overrides it. Earlier orders are not imported.
 * Only a customer clicking Yes submits a record. Missing confirmations will not be counted. This cannot verify WhatsApp delivery. The public write endpoint can receive false submissions, so match the ID, products and amount against WhatsApp. Do not automatically fulfil orders.
 * The discount applies once per mobile number and only when the merchandise subtotal exceeds ₹300. The web app verifies eligibility and computes the price before WhatsApp opens. An open checkout holds eligibility for that order for 24 hours. An order recorded after the customer taps Yes makes that number ineligible for future orders, even if they ordered without a discount.

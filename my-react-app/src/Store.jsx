@@ -1,14 +1,16 @@
 import { flushSync } from 'react-dom'
 import { useState, useEffect, useRef, useSyncExternalStore } from 'react'
-import { ShoppingBag, ArrowRight, ArrowLeft, Leaf, Menu, X, Plus, Minus, Trash2, CookingPot, Wheat, Amphora, Flame, Sprout, Heart, RotateCcw, Phone, MapPin, Mail, ArrowUpRight, Truck, ShieldCheck } from 'lucide-react'
+import { ShoppingBag, ArrowRight, ArrowLeft, ChevronDown, Leaf, Menu, X, Plus, Minus, Trash2, CookingPot, Wheat, Amphora, Flame, Sprout, Heart, RotateCcw, Phone, MapPin, Mail, ArrowUpRight, Truck, ShieldCheck } from 'lucide-react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faWhatsapp } from '@fortawesome/free-brands-svg-icons'
 import { shopCatalog } from './data/shopCatalog'
+import { COMBO_PACK_COUNT, COMBO_PACK_SIZE, REGULAR_ORDER_MINIMUM, comboChoices, comboTypes, makeCombo, readCombo } from './data/shopCombos'
 import spices from './assets/store/spices.webp'
 import curry from './assets/store/curry.webp'
 import dal from './assets/store/dal.webp'
 import chicken from './assets/store/chicken.webp'
 import logo from './assets/store/logo.webp'
+import orderPackaging from './assets/store/order-packaging.jpg'
 import './store.css'
 import AboutStore, { SpiceArtwork } from './pages/AboutStore'
 import { checkFirstOrderOffer, FIRST_ORDER_MINIMUM, firstOrderDiscount, normalizeMobile, useSubmission } from './useSubmission'
@@ -24,12 +26,13 @@ function ShopImage({ name, alt = '', sizes, loading = 'lazy', fetchPriority }) {
 }
 const isOrder = () => ['/order', '/cart'].includes(location.pathname.replace(/\/$/, ''))
 function pricedPack(p, selected) {
-  const options = Object.keys(p.prices).map(Number)
+  const options = Object.keys(p.prices).map(Number).filter(size => size > COMBO_PACK_SIZE)
   const size = options.includes(selected) ? selected : options[0]
   return { ...p, size, options, price: p.prices[size] }
 }
 const formatSize = size => size === 1000 ? '1 kg' : size + ' g'
-const packLabel = p => p.name + ' · ' + formatSize(p.size)
+const packLabel = p => p.name + ' · ' + (p.combo ? COMBO_PACK_COUNT + ' × ' + formatSize(COMBO_PACK_SIZE) : formatSize(p.size))
+const comboContents = p => p.products.map(product => product.name).join(', ')
 const rupees = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', minimumFractionDigits: 0, maximumFractionDigits: 2 })
 const emptyCustomer = { name: '', mobile: '', address: '' }
 const storyOfferKey = 'vibi-story-offer-seen'
@@ -42,7 +45,6 @@ function subscribeToShopColumns(listener) {
   return () => breakpoints.forEach(query => query.removeEventListener('change', listener))
 }
 const phone = 'https://wa.me/919566626399'
-const trio = shopCatalog.filter(p => [5, 8, 9].includes(p.id)).map(p => pricedPack(p))
 const showcaseSlides = [[5, 4, 2], [3, 6, 9], [8, 2, 5]].map(ids => ids.map(id => shopCatalog.find(p => p.id === id)))
 const posts = [
   [dal, 'A simple dal tempering', 'Have your cooked dal ready before you start. Warm a spoonful of ghee in a small pan and add cumin seeds. When they sizzle, stir in sliced garlic and let the edges turn pale brown. Take the pan off the heat before adding a pinch of chilli powder. Pour the tempering over the dal immediately and cover for a minute to keep the aroma in.', 'Recipes'],
@@ -97,6 +99,83 @@ function Showcase({ initial }) {
     <div className="controls">{playing ? <button className="replay" onClick={() => play(false)}>Skip animation</button> : <><button aria-label="Previous spices" onClick={() => set((slide + 2) % 3)}><ArrowLeft /></button>
       {[0, 1, 2].map(i => <span key={i} className={slide === i ? 'active' : ''} />)}
       <button aria-label="Next spices" onClick={() => set((slide + 1) % 3)}><ArrowRight /></button><button className="replay" onClick={() => { set(0); play(true) }}><RotateCcw /> Replay</button></>}</div></div>
+}
+function ComboShop({ onAdd }) {
+  const dialog = useRef(null)
+  const [type, setType] = useState(comboTypes[0])
+  const [selection, setSelection] = useState(type.defaults)
+  const [openSlot, setOpenSlot] = useState(null)
+  const combo = makeCombo(type, selection)
+
+  function customize(option) {
+    setType(option)
+    setSelection(option.defaults.map((id, slot) => comboChoices(option, slot).some(product => product.id === id) ? id : ''))
+    setOpenSlot(null)
+    dialog.current.showModal()
+  }
+
+  return <section id="combos" className="comboShop" aria-labelledby="comboTitle">
+    <h2 id="comboTitle">50 g Combo Boxes</h2>
+    <p>Choose three different 50 g packs. The box price is the sum of the packs you pick.</p>
+    <div className="comboGrid">
+      {comboTypes.map(option => {
+        const available = comboChoices(option).length >= COMBO_PACK_COUNT && comboChoices(option, 0).length > 0
+        const suggested = makeCombo(option, option.defaults)
+        const examples = (option.mainProducts || option.defaults).map(id => shopCatalog.find(product => product.id === id))
+        return <article className="comboCard" key={option.id}>
+          <div className="comboPacks" aria-hidden="true">
+            {examples.map(product => <ShopImage key={product.id} name={product.photo} sizes="80px" />)}
+          </div>
+          <h3>{option.name}</h3>
+          <p>{option.mainProducts
+            ? 'Choose Chicken Masala, Chicken 65 Masala, or Mutton Masala, then add two more packs.'
+            : examples.map(product => product.name).join(', ')}</p>
+          {!available ? <span className="stockStatus">Out of stock</span> :
+            <button type="button" className="add" aria-haspopup="dialog" onClick={() => customize(option)}>
+              {suggested ? 'Customize · ' + rupees.format(suggested.price) : 'Choose your packs'}
+              <Plus aria-hidden="true" />
+            </button>}
+        </article>
+      })}
+    </div>
+    <dialog className="comboDialog" ref={dialog} aria-labelledby="comboDialogTitle">
+      <form onSubmit={event => {
+        event.preventDefault()
+        if (!combo) return
+        dialog.current.close()
+        onAdd(combo)
+      }}>
+        <div className="row">
+          <h2 id="comboDialogTitle">{type.name}</h2>
+          <button type="button" aria-label="Close combo builder" onClick={() => dialog.current.close()}><X /></button>
+        </div>
+        <div className="comboDialogBody">
+          {selection.map((id, index) => {
+            const choices = comboChoices(type, index)
+            const selected = choices.find(product => product.id === id)
+            const slotLabel = (index === 0 && type.mainProducts ? 'Chicken or mutton masala' : 'Pack ' + (index + 1)) + ' · 50 g'
+            const optionsId = 'combo-pack-options-' + index
+            return <div className="comboSlot" key={index}>
+              <button type="button" className="comboSlotButton" aria-expanded={openSlot === index} aria-controls={optionsId} onClick={() => setOpenSlot(current => current === index ? null : index)}>
+                <span><small>{slotLabel}</small>{selected?.name || 'Choose a product'}</span>
+                <ChevronDown aria-hidden="true" />
+              </button>
+              <fieldset id={optionsId} className="comboOptions" aria-label={slotLabel} hidden={openSlot !== index}>
+                {choices.map(product => <label className="comboOption" key={product.id}>
+                  <input type="radio" name={optionsId} value={product.id} checked={id === product.id}
+                    disabled={id !== product.id && selection.includes(product.id)}
+                    onChange={() => setSelection(current => current.map((pack, slot) => slot === index ? product.id : pack))} />
+                  <span>{product.name}</span>
+                  <span>{rupees.format(product.prices[COMBO_PACK_SIZE])}</span>
+                </label>)}
+              </fieldset>
+            </div>
+          })}
+        </div>
+        <button type="submit" className="send" disabled={!combo}>{combo ? 'Add combo · ' + rupees.format(combo.price) : 'Choose three packs'}</button>
+      </form>
+    </dialog>
+  </section>
 }
 export default function Store() {
   const aboutPage = location.pathname.replace(/\/$/, '') === '/about-us'
@@ -232,23 +311,25 @@ export default function Store() {
     shopGrid.current.focus({ preventScroll: true })
     shopGrid.current.scrollIntoView()
   }
-  const trioSizeChanged = trio.some(p => cart[p.id] && pricedPack(p, sizes[p.id]).size !== p.size)
-  function addTrio() {
-    if (trioSizeChanged) {
-      openOrder()
-      return
-    }
-    if (trio.some(p => !cart[p.id])) setOrderBarDismissed(false)
-    save(old => {
-      const next = { ...old }
-      for (const p of trio) next[p.id] = (old[p.id] || 0) + 1
-      return next
-    })
+  function addCombo(combo) {
+    change(combo.id, 1)
     openOrder()
   }
-  const lines = catalog.filter(p => p.available && cart[p.id] > 0)
+  const regularLines = catalog.filter(p => p.available && cart[p.id] > 0).map(p => {
+    // Older carts defaulted to 50 g when no explicit size was saved.
+    const legacyPack = p.prices[COMBO_PACK_SIZE] && (sizes[p.id] == null || sizes[p.id] === COMBO_PACK_SIZE)
+    return legacyPack ? { ...p, size: COMBO_PACK_SIZE, price: p.prices[COMBO_PACK_SIZE] } : p
+  })
+  const comboLines = Object.keys(cart).filter(key => cart[key] > 0 && key.includes(':')).map(readCombo).filter(Boolean)
+  const lines = [...regularLines, ...comboLines]
   const subtotal = lines.reduce((sum, p) => sum + p.price * cart[p.id], 0)
   const count = lines.reduce((sum, p) => sum + cart[p.id], 0)
+  const legacyPackIds = new Set(regularLines.filter(p => p.size === COMBO_PACK_SIZE).map(p => p.id))
+  const hasLegacyPack = legacyPackIds.size > 0
+  const checkoutBlocked = hasLegacyPack || (regularLines.length > 0 && subtotal <= REGULAR_ORDER_MINIMUM)
+  const checkoutNotice = hasLegacyPack
+    ? 'Choose a larger size for each 50 g single pack in your cart, or remove it and build a combo.'
+    : 'Carts with regular packs must total more than ' + rupees.format(REGULAR_ORDER_MINIMUM) + '.'
   const submission = useSubmission(cart, lines, () => {
     save({})
     setSizes({})
@@ -296,7 +377,7 @@ export default function Store() {
     <button type="button" aria-describedby="checkoutOfferStatus" aria-pressed={Boolean(discount)} disabled={!offerEligible} onClick={() => { setAppliedOffer(discount ? '' : offerKey); setOrderError('') }}>{discount ? 'Remove offer' : 'Apply offer'}</button>
   </div>
   const message = ['Order ID: ' + submission.id, 'Hello Vibishri Homemade Spices! I would like to order:',
-  ...lines.map(p => packLabel(p) + ' × ' + cart[p.id] + ' — ₹' + p.price * cart[p.id]),
+  ...lines.map(p => packLabel(p) + ' × ' + cart[p.id] + ' — ' + rupees.format(p.price * cart[p.id]) + (p.combo ? '\n  ' + comboContents(p) : '')),
   'Subtotal: ' + rupees.format(subtotal),
   ...(discount ? ['First order discount (10%): −' + rupees.format(discount)] : []),
   'Order total: ' + amount, '',
@@ -311,7 +392,7 @@ export default function Store() {
 
   }, [])
   function removeProduct(id) {
-    pickSize(id, null)
+    if (typeof id === 'number') pickSize(id, null)
     save(current => {
       const next = { ...current }
       delete next[id]
@@ -331,7 +412,7 @@ export default function Store() {
 
   async function checkout(e) {
     e.preventDefault()
-    if (!count || !mobile || checkoutLock.current) return
+    if (!count || checkoutBlocked || !mobile || checkoutLock.current) return
     checkoutLock.current = true
     setPreparing(true)
     setOrderError('')
@@ -342,7 +423,7 @@ export default function Store() {
       try {
         prepared = await submission.prepare(mobile, Boolean(discount))
       } catch (error) {
-        if (discount) throw error
+        if (discount || comboLines.length) throw error
       }
       if (discount && prepared?.eligible === false) {
         setEligibility({ key: offerKey, eligible: false })
@@ -352,7 +433,7 @@ export default function Store() {
         return
       }
       if (prepared?.id !== submission.id || prepared.total !== total || prepared.discount !== discount) {
-        if (discount) throw Error('Offer could not be verified')
+        if (discount || comboLines.length) throw Error('Order total could not be verified')
         prepared = null
       }
       const url = phone + '?text=' + encodeURIComponent(message)
@@ -363,7 +444,7 @@ export default function Store() {
       if (chat && !chat.closed) chat.location.replace(url)
     } catch {
       chat?.close()
-      setOrderError('We couldn’t verify the discount. Try again or remove the offer to order at the regular price.')
+      setOrderError(comboLines.length ? 'We couldn’t verify your combo order. Please try again.' : 'We couldn’t verify the discount. Try again or remove the offer to order at the regular price.')
     } finally {
       checkoutLock.current = false
       setPreparing(false)
@@ -396,12 +477,15 @@ export default function Store() {
         {count ? <fieldset className="orderFields" disabled={preparing}><p>Review your items, then send your order on WhatsApp to confirm availability and delivery.</p>
           {checkoutOffer}
           {lines.map(p => <div className="orderLine" key={p.id}>
-            <div>{p.name}<span>{'₹' + p.price + ' each'}</span></div>
+            <div>{p.combo ? packLabel(p) : p.name}<span>{rupees.format(p.price) + ' each'}</span>
+              {p.combo && <span>{comboContents(p)}</span>}
+              {p.size === COMBO_PACK_SIZE && <span>50 g packs are now available in combo boxes.</span>}
+            </div>
             {quantity(p)}<strong>{'₹' + p.price * cart[p.id]}</strong>
             <div className="orderLineOptions">
-              <div className="packSizes" role="group" aria-label={p.name + ' pack size'}>
+              {!p.combo && <div className="packSizes" role="group" aria-label={p.name + ' pack size'}>
                 {p.options.map(n => <button type="button" key={n} aria-pressed={p.size === n} onClick={() => pickSize(p.id, n)}>{formatSize(n)}</button>)}
-              </div>
+              </div>}
               <button type="button" className="removeOrderProduct" aria-label={'Remove ' + p.name + ' from order'} onClick={() => removeProduct(p.id)}><Trash2 aria-hidden="true" /> Remove</button>
             </div>
           </div>)}
@@ -420,9 +504,10 @@ export default function Store() {
         </fieldset> : <><p>Your order is empty.</p>{checkoutOffer}</>}
       </div>
       <div className="orderActions">
+        {count > 0 && checkoutBlocked && <p className="checkoutError" role="status">{checkoutNotice}</p>}
         {orderError && <p className="checkoutError" role="alert">{orderError}</p>}
         {submission.pending && <button className="pendingBtn" disabled={preparing} onClick={submission.reopen}>Already sent on WhatsApp? Confirm here</button>}
-        {count > 0 && <button type="submit" form="delivery" className="send" disabled={preparing}><FontAwesomeIcon icon={faWhatsapp} /> {preparing ? 'Preparing order…' : 'Place order on WhatsApp'}</button>}
+        {count > 0 && <button type="submit" form="delivery" className="send" disabled={preparing || checkoutBlocked}><FontAwesomeIcon icon={faWhatsapp} /> {preparing ? 'Preparing order…' : 'Place order on WhatsApp'}</button>}
         <button className="back" disabled={preparing} onClick={closeOrder}><ArrowLeft /> Continue shopping</button></div>
     </div>}</dialog>
   function preventWordSelection(event) {
@@ -443,6 +528,8 @@ export default function Store() {
       <Showcase initial={initial} /></div>
       <div className="strip" aria-hidden="true"><div>{Array.from({ length: 6 }, (_, i) => <span key={i}>Homemade Spices ✦ Traditional Recipes ✦ Malt Mixes ✦ Homemade Pickles ✦ </span>)}</div></div>
       <section id="shop" aria-labelledby="shopTitle"><label><Leaf /> Our Collection</label><h2 id="shopTitle">Shop our favourites</h2>
+        <a className="comboJump" href="#combos">Shop 50 g Combo Boxes <ArrowRight aria-hidden="true" /></a>
+        <p className="shopMinimum">Regular packs from 100 g. Carts with regular packs must total over {rupees.format(REGULAR_ORDER_MINIMUM)}.</p>
         <div className="filters">{categories.map(c => { const Icon = categoryIcons[c]; return <button key={c} aria-pressed={group === c} onClick={() => filter(c)}><Icon aria-hidden="true" />{c}</button> })}</div>
         <div className="shopGrid" data-entrance={playShopEntrance} ref={shopGrid} tabIndex={-1} role="region" aria-label={group + ' products'}>
           {Array.from({ length: Math.ceil(visible.length / columns) }, (_, row) => <div className="shopRow" key={group + '-' + currentPage + '-' + row} data-row={row} style={{ '--shop-columns': columns }}>
@@ -452,7 +539,13 @@ export default function Store() {
                 <div className="product" aria-hidden="true">{p.photo ? <ShopImage name={p.photo} sizes="(max-width: 540px) 85px, clamp(99px, 9.2vw, 135px)" loading={landsOnShop && currentPage === 0 && row === 0 ? 'eager' : 'lazy'} /> : <Icon />}</div>
                 <h3>{packLabel(p)}</h3>
                 {p.note && <p>{p.note}</p>}
-                <div className="row"><strong>{'₹' + p.price}</strong>{!p.available ? <span className="stockStatus">Out of stock</span> : cart[p.id] ? quantity(p) : <button className="add" aria-label={'Add ' + p.name} onClick={() => change(p.id, 1)}>Add <Plus /></button>}</div>
+                <div className="row">
+                  <strong>{rupees.format(p.price)}</strong>
+                  {!p.available ? <span className="stockStatus">Out of stock</span>
+                    : legacyPackIds.has(p.id) ? <button className="add" onClick={openOrder}>Review pack</button>
+                    : cart[p.id] ? quantity(p)
+                    : <button className="add" aria-label={'Add ' + p.name} onClick={() => { pickSize(p.id, p.size); change(p.id, 1) }}>Add <Plus /></button>}
+                </div>
               </article>
             })}
           </div>)}
@@ -473,11 +566,13 @@ export default function Store() {
           </button>
         </li>
       </ul>
-      <section className="feature">
-        <div className="trio">{trio.map(p => <ShopImage key={p.id} name={p.photo} alt={p.name} sizes="(max-width: 820px) 135px, 200px" />)}</div>
-        <div><label>Featured collection</label><h2>Everyday spice trio</h2>
-          <p>{trio.map(packLabel).join(' · ')}</p>
-          <button className="cta" onClick={addTrio}>{trioSizeChanged ? 'Review pack sizes' : 'Add all three · ₹' + trio.reduce((sum, p) => sum + p.price, 0)} <Plus /></button></div>
+      <ComboShop onAdd={addCombo} />
+      <section className="orderPackaging" aria-labelledby="packagingTitle">
+        <img src={orderPackaging} width={1536} height={1024} alt="VibiShri spice pouches and a thank-you card nestled in shredded kraft paper inside an open brown cardboard box" loading="lazy" decoding="async" />
+        <div className="packagingCopy">
+          <h2 id="packagingTitle">Packed with Care, Delivered with Confidence</h2>
+          <p>Every product is securely packed with care using quality packaging materials. From packing to delivery, we take every precaution to keep your order safe. Because we never compromise on quality.</p>
+        </div>
       </section>
       <section id="story" ref={storySection}>
         <img loading={location.hash === '#story' ? 'eager' : 'lazy'} decoding="async" src={spices} alt="Ground spices in wooden spoons" />
@@ -518,7 +613,7 @@ export default function Store() {
       <div className="footGrid">
         <div><a href={homeHref}><img src={logo} alt="Vibishri" /></a>
           <h3>Vibishri Homemade Spices</h3>
-          <span className="licence">FSSAI Lic. No. 22422140000196</span></div>
+          <span className="licence">FSSAI Licensed..</span></div>
         <div><h3>Products</h3>{categories.slice(1).map(c => <a key={c} href={aboutPage ? '/?category=' + encodeURIComponent(c) + '#shop' : shopHref} onClick={() => { if (!aboutPage) filter(c) }}>{c}</a>)}</div>
         <div><h3>Contact us</h3>
           <a href="tel:+919566934011"><Phone />+91 95669 34011</a>

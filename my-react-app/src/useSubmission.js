@@ -34,7 +34,9 @@ export async function checkFirstOrderOffer(mobile,id,signal){
 }
 
 export function useSubmission(cart,lines,clear){
- const items=lines.map(p=>({id:p.id,size:p.size,qty:cart[p.id]}))
+ const items=lines.map(p=>p.combo
+   ? {combo:p.combo,products:p.products.map(product=>product.id),qty:cart[p.id]}
+   : {id:p.id,size:p.size,qty:cart[p.id]})
  const signature=JSON.stringify(items)
  const [record,setRecord]=useState(()=>JSON.parse(sessionStorage.getItem(key)||'null'))
  const [stage,setStage]=useState(()=>record?.pending&&record.signature===signature?'ask':'')
